@@ -1,0 +1,61 @@
+# Criticality — GRUB theme, generated for 2880x1800 by grub/make-theme.py
+# The background is the Plymouth screen with the reactor cold: same core,
+# readout and rod track at the same pixels. Plymouth lights it up in place.
+
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#000000"
+
+terminal-font: "Criticality Regular 26"
+terminal-box: "terminal_box_*.png"
+terminal-left: "8%"
+terminal-top: "8%"
+terminal-width: "84%"
+terminal-height: "80%"
+terminal-border: "0"
+
+# boot entries — under the status line, where Plymouth's password prompt goes
++ boot_menu {
+    left = 740
+    top = 1382
+    width = 1400
+    height = 302
+    item_font = "Criticality Regular 30"
+    selected_item_font = "Criticality Bold 30"
+    item_color = "#8b949e"
+    selected_item_color = "#f9f9f7"
+    item_height = 58
+    item_spacing = 10
+    item_padding = 28
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}
+
+# T-minus countdown, just right of the rod track
++ label {
+    id = "__timeout__"
+    text = "T-%d"
+    left = 1966
+    top = 1248
+    width = 160
+    height = 44
+    font = "Criticality Bold 32"
+    color = "#ffb547"
+    align = "left"
+}
+
+# amber fuse burning down beneath the track
++ progress_bar {
+    id = "__timeout__"
+    left = 940
+    top = 1284
+    width = 1000
+    height = 28
+    bar_style = "fuse_track_*.png"
+    highlight_style = "fuse_burn_*.png"
+    text = ""
+}

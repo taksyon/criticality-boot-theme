@@ -16,8 +16,9 @@ Window {
     visible: true
     color: "transparent"
 
-    readonly property string outDir:
-        decodeURIComponent(Qt.resolvedUrl("../theme/criticality/images/").toString().replace(/^file:\/\//, ""))
+    readonly property string root:
+        decodeURIComponent(Qt.resolvedUrl("../").toString().replace(/^file:\/\//, ""))
+    readonly property string outDir: root + "theme/criticality/images/"   // default for Plymouth jobs
 
     // Optional filter: qml Render.qml -- core   (renders only jobs whose name starts with "core")
     readonly property string only: {
@@ -69,8 +70,44 @@ Window {
         j = j.concat(digitJobs("digit-n-", P.bright, 0),
                      digitJobs("digit-c-", P.teal, 1),
                      digitJobs("digit-r-", P.red, 1));
+        j = j.concat(grubJobs(P));
         if (only !== "")
             j = j.filter(function (x) { return x.name.indexOf(only) === 0; });
+        return j;
+    }
+
+    // ---- GRUB theme: pixmaps, then backgrounds composed from the Plymouth PNGs
+    // (must come after the Plymouth jobs so those images exist)
+    readonly property var grubResolutions: ["2880x1800", "1920x1200", "1920x1080"]
+
+    function grubJobs(P) {
+        var px = "grub/pixmaps/", RED = "rgba(255,71,76,", BOX = "rgba(7,7,7,0.94)", EDGE = "#30363d";
+        var j = [
+            { dir: px, scene: "Label", name: "status-cold", props: { text: "COLD SHUTDOWN  ·  SELECT CORE CONFIGURATION", color: P.sub } },
+            { dir: px, scene: "Label", name: "hud-right-grub", props: { text: "GRUB // BOOTLOADER", color: P.dim, px: 20, spacing: 6, w: 600, h: 40, align: "right" } },
+            { dir: px, scene: "Label", name: "hint", props: { text: "↑↓ SELECT   ·   ENTER START   ·   E EDIT   ·   C CONSOLE", color: P.dim, px: 20, spacing: 6, w: 1200, h: 40 } },
+            // selected menu item: faint red wash, hairlines, solid red marker on the left
+            { dir: px, scene: "Slice", name: "select_c",  props: { w: 4, h: 4, fill: RED + "0.10)" } },
+            { dir: px, scene: "Slice", name: "select_n",  props: { w: 4, h: 2, fill: RED + "0.45)" } },
+            { dir: px, scene: "Slice", name: "select_s",  props: { w: 4, h: 2, fill: RED + "0.45)" } },
+            { dir: px, scene: "Slice", name: "select_e",  props: { w: 2, h: 4, fill: RED + "0.45)" } },
+            { dir: px, scene: "Slice", name: "select_ne", props: { w: 2, h: 2, fill: RED + "0.45)" } },
+            { dir: px, scene: "Slice", name: "select_se", props: { w: 2, h: 2, fill: RED + "0.45)" } },
+            { dir: px, scene: "Slice", name: "select_w",  props: { w: 10, h: 4, fill: RED + "0.10)", bar: 6, barColor: P.red } },
+            { dir: px, scene: "Slice", name: "select_nw", props: { w: 10, h: 2, fill: RED + "0.45)", bar: 6, barColor: P.red } },
+            { dir: px, scene: "Slice", name: "select_sw", props: { w: 10, h: 2, fill: RED + "0.45)", bar: 6, barColor: P.red } }
+        ];
+        // console / editor box (press E or C)
+        var parts = { c: [4, 4, BOX], n: [4, 2, EDGE], s: [4, 2, EDGE], e: [2, 4, EDGE], w: [2, 4, EDGE],
+                      ne: [2, 2, EDGE], nw: [2, 2, EDGE], se: [2, 2, EDGE], sw: [2, 2, EDGE] };
+        for (var k in parts)
+            j.push({ dir: px, scene: "Slice", name: "terminal_box_" + k,
+                     props: { w: parts[k][0], h: parts[k][1], fill: parts[k][2] } });
+        for (var i = 0; i < grubResolutions.length; i++) {
+            var r = grubResolutions[i].split("x");
+            j.push({ dir: "grub/backgrounds/", scene: "GrubBackground", name: grubResolutions[i],
+                     props: { w: parseInt(r[0]), h: parseInt(r[1]) } });
+        }
         return j;
     }
 
@@ -122,7 +159,7 @@ Window {
         onTriggered: {
             var job = jobs[jobIndex];
             var n = job.frames || 1;
-            var file = outDir + job.name + (n > 1 ? pad2(frame) : "") + ".png";
+            var file = (job.dir ? root + job.dir : outDir) + job.name + (n > 1 ? pad2(frame) : "") + ".png";
             scene.grabToImage(function (res) {
                 if (!res.saveToFile(file)) {
                     console.error("render: could not write", file);

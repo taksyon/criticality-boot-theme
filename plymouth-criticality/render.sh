@@ -1,17 +1,23 @@
 #!/usr/bin/env sh
-# Re-render every PNG in theme/criticality/images from the QML scenes.
+# Re-render every PNG from the QML scenes, then rebuild the GRUB themes.
 #
 #   ./render.sh            # everything
-#   ./render.sh core       # only jobs whose name starts with "core"
+#   ./render.sh core       # only jobs whose name starts with "core" (skips GRUB rebuild)
 #
-# Needs Qt 6's `qml` tool (qt6.qtdeclarative). Fonts are loaded from qml/fonts,
-# so nothing has to be installed system-wide. Runs headless.
+# Needs Qt 6's `qml` tool (qt6.qtdeclarative); the GRUB step also needs
+# python3 and grub-mkfont (grub2). Fonts are loaded from qml/fonts, so
+# nothing has to be installed system-wide. Runs headless.
 set -eu
 cd "$(dirname "$0")"
 export QT_QPA_PLATFORM=offscreen
 export QT_QUICK_BACKEND=software
+
 if [ $# -gt 0 ]; then
-  exec qml qml/Render.qml -- "$1"
-else
-  exec qml qml/Render.qml
+  qml qml/Render.qml -- "$1"
+  exit 0
 fi
+
+qml qml/Render.qml
+for bg in grub/backgrounds/*.png; do
+  python3 grub/make-theme.py "$(basename "$bg" .png)"
+done
