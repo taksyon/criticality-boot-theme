@@ -6,9 +6,9 @@ to criticality while you boot, puts it into SCRAM when you shut down, and
 seals containment when it needs your LUKS passphrase. SDDM opens on the
 control room with the plant at power, waiting for an operator to take the shift.
 
-![handoff](docs/handoff.png)
+![handoff](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/handoff.png)
 
-![modes](docs/modes.png)
+![modes](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/modes.png)
 
 `docs/criticality-boot-preview.mp4` is a capture of the real `plymouthd`
 running the theme.
@@ -70,7 +70,7 @@ absolute pixel positions, so pick the one that matches your GRUB video mode.
 board is live: the same 40 core frames play, the rings spin on the GPU and
 every widget can be used.
 
-![sddm](docs/sddm.png)
+![sddm](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/sddm.png)
 
 `docs/sddm-preview.mp4` walks through a session: a failed login, ACK, the
 guard, the session knob, lamp test and a successful login.
