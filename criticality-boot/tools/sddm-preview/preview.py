@@ -9,6 +9,8 @@ clicks and screenshots.
 
 Actions: wait=SECONDS  shot=NAME  type=TEXT  key=QtKeyName  click=X,Y
          press=X,Y  release=X,Y  caps=1|0  frames=NAME,COUNT,INTERVAL
+         swipe=DX[,FINGERS[,STEPS]]  (touchpad swipe; DX < 0 is leftwards.
+         Needs the Criticality.Gestures module on QML_IMPORT_PATH.)
 Coordinates are in the 1920x1200 design space and get scaled like the theme.
 The passkey "reactor" logs in; anything else fails.
 
@@ -18,10 +20,10 @@ PREVIEW_SCREEN=NAME puts the window on that screen (define named screens
 with QT_QPA_PLATFORM="offscreen:configfile=screens.json").
 """
 import os, sys
-from PySide6.QtCore import (QAbstractListModel, QByteArray, QModelIndex, QObject, QPoint,
+from PySide6.QtCore import (QAbstractListModel, QByteArray, QModelIndex, QObject, QPoint, QPointF,
                             Property, Qt, QTimer, QUrl, Signal, Slot)
 from PySide6.QtCore import QEvent
-from PySide6.QtGui import QGuiApplication, QKeyEvent
+from PySide6.QtGui import QGuiApplication, QKeyEvent, QNativeGestureEvent, QPointingDevice
 from PySide6.QtQuick import QQuickView
 from PySide6.QtTest import QTest
 
@@ -164,6 +166,20 @@ def run(i=0):
     elif kind == "press": QTest.mousePress(view, Qt.LeftButton, Qt.NoModifier, pt(arg))
     elif kind == "release": QTest.mouseRelease(view, Qt.LeftButton, Qt.NoModifier, pt(arg))
     elif kind == "caps": kbd.capsLock = arg == "1"
+    elif kind == "swipe":
+        parts = arg.split(",")
+        dx, fingers = float(parts[0]), int(parts[1]) if len(parts) > 1 else 3
+        n = int(parts[2]) if len(parts) > 2 else 12
+        dev, c = QPointingDevice.primaryPointingDevice(), QPointF(W / 2, H / 2)
+        def gesture(t, d=QPointF()):
+            QGuiApplication.sendEvent(view, QNativeGestureEvent(t, dev, fingers, c, c, c, 0, d))
+        gesture(Qt.BeginNativeGesture)
+        def pan(k=0):
+            if k >= n:
+                gesture(Qt.EndNativeGesture); QTimer.singleShot(50, lambda: run(i + 1)); return
+            gesture(Qt.PanNativeGesture, QPointF(dx / n, 0))
+            QTimer.singleShot(16, lambda: pan(k + 1))
+        pan(); return
     QTimer.singleShot(delay, lambda: run(i + 1))
 
 QTimer.singleShot(300, run)

@@ -132,7 +132,19 @@ Rectangle {
         if (e.key === Qt.Key_PageUp) { cycleUser(-1); e.accepted = true; }
         else if (e.key === Qt.Key_PageDown) { cycleUser(1); e.accepted = true; }
         else if (e.key === Qt.Key_F10) { cycleSession(1); e.accepted = true; }
-        else if (e.key === Qt.Key_Escape) { pw.clear(); scram.open = false; e.accepted = true; }
+        else if (e.key === Qt.Key_Escape) { pw.clear(); scram.open = false; root.page = 0; e.accepted = true; }
+    }
+
+    // ---- pages: on the console's screen, a three-finger swipe left slides
+    // to the plant overview and a swipe right slides back. The board follows
+    // the fingers, then settles on whichever way the swipe went.
+    property real page: 0                 // 0 operator console, 1 plant overview
+    property real swipeFrom: 0
+    readonly property real swipeSpan: 420 // finger travel for one page, in pointer units
+    readonly property bool canSwipe: root.isPrimary && swipeInput.status === Loader.Ready
+    Behavior on page {
+        enabled: !(swipeInput.item && swipeInput.item.active)
+        NumberAnimation { duration: 450; easing.type: Easing.OutCubic }
     }
 
     // ---- simulated plant instrumentation
@@ -183,16 +195,21 @@ Rectangle {
         }
     }
 
-    // ---- other screens: the aux board
+    // ---- other screens: the aux board; on the console's, its second page
     Loader {
-        active: !root.isPrimary
+        // built up front where swipes work, so the first swipe doesn't stall
+        active: !root.isPrimary || root.canSwipe
+        visible: !root.isPrimary || root.page > 0.001
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: root.isPrimary ? (1 - root.page) * root.width : 0
         sourceComponent: AuxBoard {
             u: root.u
+            running: !root.isPrimary || root.page > 0.001
             unitName: root.unitName
             hostName: sddm.hostName || ""
-            consoleOutput: root.consoleScreen ? root.primaryOutput : ""
-            consoleSide: root.consoleSide
+            consoleOutput: root.isPrimary ? "" : (root.consoleScreen ? root.primaryOutput : "")
+            consoleSide: root.isPrimary ? -1 : root.consoleSide
+            consoleNote: root.isPrimary ? "SWIPE RIGHT" : ""
             power: root.power
             outletTemp: root.outletTemp
             pressure: root.pressure
@@ -202,10 +219,12 @@ Rectangle {
     // =========================================================== the board ==
     Item {
         id: board
+        // stays visible off-page too, so the passkey field keeps focus
         visible: root.isPrimary
         width: 1920 * root.u
         height: 1200 * root.u
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: -root.page * root.width
         readonly property real u: root.u
 
         // ---- top bar
@@ -540,6 +559,7 @@ Rectangle {
                 id: hints
                 anchors.verticalCenter: parent.verticalCenter
                 text: "PGUP/PGDN OPERATOR  ·  F10 MODE  ·  ENTER ENGAGE  ·  ESC CLEAR"
+                      + (root.canSwipe ? "  ·  3-FINGER SWIPE ◄ PLANT" : "")
                 color: P.surface2
                 font { family: "JetBrains Mono"; pixelSize: 12 * board.u; letterSpacing: 2 * board.u }
             }
@@ -563,6 +583,32 @@ Rectangle {
                     pw.focusInput();
                 }
             }
+        }
+    }
+
+    // three-finger swipes (optional module; see components/SwipeInput.qml).
+    // On top, but it takes nothing except those swipes.
+    Loader {
+        id: swipeInput
+        anchors.fill: parent
+        active: root.isPrimary
+        source: "components/SwipeInput.qml"
+    }
+    Connections {
+        target: swipeInput.item
+        function onStarted() {
+            root.swipeFrom = Math.round(root.page);
+        }
+        function onDeltaChanged() {
+            if (!swipeInput.item.active) return;
+            root.page = Math.max(0, Math.min(1, root.swipeFrom - swipeInput.item.delta.x / root.swipeSpan));
+        }
+        function onFinished(delta) {
+            // a deliberate sideways swipe picks the page; anything else springs back
+            if (Math.abs(delta.x) > 40 && Math.abs(delta.x) > Math.abs(delta.y))
+                root.page = delta.x < 0 ? 1 : 0;
+            else
+                root.page = root.swipeFrom;
         }
     }
 

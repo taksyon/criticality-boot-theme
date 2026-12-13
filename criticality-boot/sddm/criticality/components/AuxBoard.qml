@@ -14,6 +14,7 @@ Item {
     property string hostName: ""
     property string consoleOutput: ""   // output the console is on, if known
     property int consoleSide: 0         // -1 left of this screen, 1 right, 0 unknown
+    property string consoleNote: ""     // how to get there, e.g. "SWIPE RIGHT"
     property real power: 100
     property real outletTemp: 324
     property real pressure: 15.51
@@ -203,6 +204,7 @@ Item {
             anchors.right: aux.consoleSide > 0 ? parent.right : undefined
             text: (aux.consoleSide < 0 ? "◄  " : "") + "OPERATOR CONSOLE"
                   + (aux.consoleOutput ? "  ·  " + aux.consoleOutput : "")
+                  + (aux.consoleNote ? "  ·  " + aux.consoleNote : "")
                   + (aux.consoleSide > 0 ? "  ►" : "")
             color: P.red
             font { family: "JetBrains Mono"; pixelSize: 13 * aux.u; weight: Font.Bold; letterSpacing: 3 * aux.u }
