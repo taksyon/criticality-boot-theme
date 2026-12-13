@@ -10,7 +10,8 @@ clicks and screenshots.
 Actions: wait=SECONDS  shot=NAME  type=TEXT  key=QtKeyName  click=X,Y
          press=X,Y  release=X,Y  caps=1|0  frames=NAME,COUNT,INTERVAL
          swipe=DX[,FINGERS[,STEPS]]  (touchpad swipe; DX < 0 is leftwards.
-         Needs the Criticality.Gestures module on QML_IMPORT_PATH.)
+         led=capslock|numlock,0|1  (fake keyboard LED for the lock lamps)
+         Both need the Criticality.Input module on QML_IMPORT_PATH.)
 Coordinates are in the 1920x1200 design space and get scaled like the theme.
 The passkey "reactor" logs in; anything else fails.
 
@@ -166,6 +167,20 @@ def run(i=0):
     elif kind == "press": QTest.mousePress(view, Qt.LeftButton, Qt.NoModifier, pt(arg))
     elif kind == "release": QTest.mouseRelease(view, Qt.LeftButton, Qt.NoModifier, pt(arg))
     elif kind == "caps": kbd.capsLock = arg == "1"
+    elif kind == "led":
+        name, on = arg.split(",")
+        leds = os.path.join(out, "leds")
+        # both LEDs exist up front, as on a real keyboard
+        for led in ("capslock", "numlock"):
+            d = os.path.join(leds, "input0::" + led)
+            if not os.path.isdir(d):
+                os.makedirs(d)
+                with open(os.path.join(d, "brightness"), "w") as f: f.write("0\n")
+        with open(os.path.join(leds, "input0::" + name, "brightness"), "w") as f: f.write(on + "\n")
+        keys = view.rootObject().findChild(QObject, "lockKeys")
+        if keys is not None and keys.property("ledsPath") != leds:
+            keys.setProperty("ledsPath", leds)
+        delay = 400
     elif kind == "swipe":
         parts = arg.split(",")
         dx, fingers = float(parts[0]), int(parts[1]) if len(parts) > 1 else 3

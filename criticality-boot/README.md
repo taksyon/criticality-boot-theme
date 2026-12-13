@@ -124,20 +124,26 @@ your fingers and settles on whichever way you swiped. Typing still goes to
 the passkey field while the overview is showing, and Esc slides back too.
 
 QML has no handler for touchpad swipes, so this needs a small C++ QML module,
-`Criticality.Gestures` (`sddm/gestures/`). Without it the theme works the
-same, minus the swipe (and its hint in the bottom bar). It works with SDDM's
+`Criticality.Input` (`sddm/input/`). Without it the theme works the
+same, minus the swipe (and its hint in the bottom bar).
+
+The same module lights the **CAPS LOCK** and **NUM LOCK** lamps under
+Wayland. SDDM's keyboard model only tracks those under X11 (its Wayland
+backend is a stub), so the module reads the keyboard LEDs the compositor
+drives, from `/sys/class/leds/*::capslock` and `*::numlock`. Without it,
+or with no keyboard LEDs, the lamps follow SDDM. It works with SDDM's
 KWin compositor, which runs without global shortcuts and so passes
 three-finger swipes on to the greeter. On NixOS:
 
 ```nix
 services.displayManager.sddm.extraPackages = [
-  (pkgs.callPackage ./criticality-boot/sddm/gestures { })
+  (pkgs.callPackage ./criticality-boot/sddm/input { })
 ];
 ```
 
 Elsewhere, build it against the Qt 6 that runs `sddm-greeter-qt6` and install
 it into a QML import path the greeter sees:
-`cmake -B build sddm/gestures -DQML_INSTALL_DIR=/usr/lib/qt6/qml && cmake --build build && sudo cmake --install build`.
+`cmake -B build sddm/input -DQML_INSTALL_DIR=/usr/lib/qt6/qml && cmake --build build && sudo cmake --install build`.
 
 ## Install on NixOS
 
@@ -266,6 +272,6 @@ grub/themes/            ready-made GRUB themes (2880x1800, 2560x1600, 1920x1200,
 grub/default.nix        package for boot.loader.grub.theme
 sddm/criticality/       the SDDM theme (Main.qml + components/ + assets/)
 sddm/default.nix        package for environment.systemPackages
-sddm/gestures/          Criticality.Gestures, the touchpad swipe module
+sddm/input/             Criticality.Input: touchpad swipes, lock-key LEDs
 render.sh               re-render the PNGs and rebuild the GRUB themes
 ```

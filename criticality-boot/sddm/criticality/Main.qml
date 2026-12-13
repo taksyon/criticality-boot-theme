@@ -135,6 +135,19 @@ Rectangle {
         else if (e.key === Qt.Key_Escape) { pw.clear(); scram.open = false; root.page = 0; e.accepted = true; }
     }
 
+    // ---- lock keys: SDDM's keyboard model only tracks them under X11, so
+    // read the keyboard LEDs (optional module; see components/LockInput.qml)
+    Loader {
+        id: lockInput
+        active: root.isPrimary
+        source: "components/LockInput.qml"
+    }
+    readonly property bool ledsKnown: lockInput.item !== null && lockInput.item.available
+    readonly property bool capsLock: ledsKnown ? lockInput.item.capsLock
+                                               : typeof keyboard !== "undefined" && keyboard.capsLock
+    readonly property bool numLock: ledsKnown ? lockInput.item.numLock
+                                              : typeof keyboard !== "undefined" && keyboard.numLock
+
     // ---- pages: on the console's screen, a three-finger swipe left slides
     // to the plant overview and a swipe right slides back. The board follows
     // the fingers, then settles on whichever way the swipe went.
@@ -457,9 +470,9 @@ Rectangle {
                 AnnunciatorTile { u: board.u; width: tiles.tw; height: tiles.th; test: root.lampTest; flashPhase: ann.flashPhase
                                   label: "COOLANT FLOW NORMAL"; lamp: P.teal; on: true }
                 AnnunciatorTile { u: board.u; width: tiles.tw; height: tiles.th; test: root.lampTest; flashPhase: ann.flashPhase
-                                  label: "CAPS LOCK ON"; lamp: P.amber; on: typeof keyboard !== "undefined" && keyboard.capsLock }
+                                  label: "CAPS LOCK ON"; lamp: P.amber; on: root.capsLock }
                 AnnunciatorTile { u: board.u; width: tiles.tw; height: tiles.th; test: root.lampTest; flashPhase: ann.flashPhase
-                                  label: "NUM LOCK ON"; lamp: P.teal; on: typeof keyboard !== "undefined" && keyboard.numLock }
+                                  label: "NUM LOCK ON"; lamp: P.teal; on: root.numLock }
 
                 AnnunciatorTile { u: board.u; width: tiles.tw; height: tiles.th; test: root.lampTest; flashPhase: ann.flashPhase
                                   label: "PASSKEY LOADING"; lamp: P.amber; on: pw.text.length > 0 }
@@ -597,7 +610,7 @@ Rectangle {
     Connections {
         target: swipeInput.item
         // the first signal of a swipe: take the starting page before any
-        // travel arrives (older Criticality.Gestures sends deltaChanged
+        // travel arrives (TouchpadSwipe before dd729b3 sent deltaChanged
         // before started)
         function onActiveChanged() {
             if (swipeInput.item.active) root.swipeFrom = Math.round(root.page);
