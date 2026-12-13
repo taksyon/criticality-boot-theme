@@ -15,6 +15,8 @@ Actions: wait=SECONDS  shot=NAME  type=TEXT  key=QtKeyName  click=X,Y
 Coordinates are in the 1920x1200 design space and get scaled like the theme.
 The passkey "reactor" logs in; anything else fails.
 
+PREVIEW_WAYLAND=1 makes the keyboard mock act like SDDM under Wayland (no
+layouts, lock keys never change), as the real greeter does there.
 PREVIEW_PRIMARY=0 renders a screen that isn't SDDM's primary (the aux
 board); PREVIEW_CONFIG="key=value,..." adds theme.conf keys;
 PREVIEW_SCREEN=NAME puts the window on that screen (define named screens
@@ -84,17 +86,22 @@ class ListModel(QAbstractListModel):
     lastUser = Property(str, lambda s: s._rows[s._last].get("name", ""), constant=True)
 
 
+WAYLAND = os.environ.get("PREVIEW_WAYLAND") == "1"
+
+
 class Keyboard(QObject):
     changed = Signal()
     def __init__(self):
         super().__init__()
-        self._caps, self._num, self._cur = False, True, 0
-    def _setcaps(self, v): self._caps = v; self.changed.emit()
+        self._caps, self._num, self._cur = False, not WAYLAND, 0
+    def _setcaps(self, v):
+        if not WAYLAND: self._caps = v; self.changed.emit()
     def _setcur(self, v): self._cur = v; self.changed.emit()
     capsLock = Property(bool, lambda s: s._caps, _setcaps, notify=changed)
     numLock = Property(bool, lambda s: s._num, notify=changed)
-    layouts = Property("QVariantList", lambda s: [{"shortName": "us", "longName": "English (US)"},
-                                                  {"shortName": "es", "longName": "Spanish"}], constant=True)
+    layouts = Property("QVariantList", lambda s: [] if WAYLAND else
+                       [{"shortName": "us", "longName": "English (US)"},
+                        {"shortName": "es", "longName": "Spanish"}], constant=True)
     currentLayout = Property(int, lambda s: s._cur, _setcur, notify=changed)
 
 

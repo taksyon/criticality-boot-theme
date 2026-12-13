@@ -87,9 +87,15 @@ Rectangle {
     readonly property string sessionName: sessions.count > 0 && sessions.itemAt(sessionIndex) ? sessions.itemAt(sessionIndex).sName : "DEFAULT"
 
     readonly property string layoutShort: {
-        if (typeof keyboard === "undefined" || !keyboard.layouts || keyboard.layouts.length === 0) return "--";
-        var l = keyboard.layouts[keyboard.currentLayout];
-        return l ? String(l.shortName).toUpperCase() : "--";
+        // SDDM's layout list (X11, where it can switch); under Wayland it's
+        // empty, so take the layout KWin loaded from localed
+        if (typeof keyboard !== "undefined" && keyboard.layouts && keyboard.layouts.length > 0) {
+            var l = keyboard.layouts[keyboard.currentLayout];
+            return l ? String(l.shortName).toUpperCase() : "--";
+        }
+        if (kbdState.item !== null && kbdState.item.layoutKnown)
+            return kbdState.item.layout.toUpperCase();
+        return "--";
     }
 
     function cycleUser(d) {
@@ -135,17 +141,17 @@ Rectangle {
         else if (e.key === Qt.Key_Escape) { pw.clear(); scram.open = false; root.page = 0; e.accepted = true; }
     }
 
-    // ---- lock keys: SDDM's keyboard model only tracks them under X11, so
-    // read the keyboard LEDs (optional module; see components/LockInput.qml)
+    // ---- keyboard state SDDM's keyboard model only tracks under X11: lock
+    // keys and layout (optional module; see components/KeyboardState.qml)
     Loader {
-        id: lockInput
+        id: kbdState
         active: root.isPrimary
-        source: "components/LockInput.qml"
+        source: "components/KeyboardState.qml"
     }
-    readonly property bool ledsKnown: lockInput.item !== null && lockInput.item.available
-    readonly property bool capsLock: ledsKnown ? lockInput.item.capsLock
+    readonly property bool ledsKnown: kbdState.item !== null && kbdState.item.locksKnown
+    readonly property bool capsLock: ledsKnown ? kbdState.item.capsLock
                                                : typeof keyboard !== "undefined" && keyboard.capsLock
-    readonly property bool numLock: ledsKnown ? lockInput.item.numLock
+    readonly property bool numLock: ledsKnown ? kbdState.item.numLock
                                               : typeof keyboard !== "undefined" && keyboard.numLock
 
     // ---- pages: on the console's screen, a three-finger swipe left slides
