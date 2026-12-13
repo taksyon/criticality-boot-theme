@@ -31,7 +31,7 @@ Q_SIGNALS:
     void fingersChanged();
     void activeChanged();
     void deltaChanged();
-    void started();
+    void started();     // emitted before active and delta change
     // also sent for cancelled swipes: Qt doesn't tell them apart
     void finished(QPointF delta);
 

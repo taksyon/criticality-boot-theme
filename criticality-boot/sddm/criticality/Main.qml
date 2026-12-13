@@ -596,8 +596,11 @@ Rectangle {
     }
     Connections {
         target: swipeInput.item
-        function onStarted() {
-            root.swipeFrom = Math.round(root.page);
+        // the first signal of a swipe: take the starting page before any
+        // travel arrives (older Criticality.Gestures sends deltaChanged
+        // before started)
+        function onActiveChanged() {
+            if (swipeInput.item.active) root.swipeFrom = Math.round(root.page);
         }
         function onDeltaChanged() {
             if (!swipeInput.item.active) return;

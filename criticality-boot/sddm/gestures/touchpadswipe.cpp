@@ -31,9 +31,11 @@ bool TouchpadSwipe::event(QEvent *event)
             break;
         m_active = true;
         m_delta = {};
+        // started first, so handlers can note where the swipe began before
+        // the property changes reach them
+        Q_EMIT started();
         Q_EMIT activeChanged();
         Q_EMIT deltaChanged();
-        Q_EMIT started();
         event->accept();
         return true;
     case Qt::PanNativeGesture:
