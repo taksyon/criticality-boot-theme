@@ -11,6 +11,11 @@ Actions: wait=SECONDS  shot=NAME  type=TEXT  key=QtKeyName  click=X,Y
          press=X,Y  release=X,Y  caps=1|0  frames=NAME,COUNT,INTERVAL
 Coordinates are in the 1920x1200 design space and get scaled like the theme.
 The passkey "reactor" logs in; anything else fails.
+
+PREVIEW_PRIMARY=0 renders a screen that isn't SDDM's primary (the aux
+board); PREVIEW_CONFIG="key=value,..." adds theme.conf keys;
+PREVIEW_SCREEN=NAME puts the window on that screen (define named screens
+with QT_QPA_PLATFORM="offscreen:configfile=screens.json").
 """
 import os, sys
 from PySide6.QtCore import (QAbstractListModel, QByteArray, QModelIndex, QObject, QPoint,
@@ -105,12 +110,20 @@ sessions = ListModel(["file", "name", "exec", "comment"], [
 ], last=0)
 kbd = Keyboard()
 
+conf = {"clock24": "true", "unitName": "UNIT 01"}
+for kv in filter(None, os.environ.get("PREVIEW_CONFIG", "").split(",")):
+    k, _, v = kv.partition("="); conf[k] = v
+
 view = QQuickView()
 ctx = view.rootContext()
 for name, obj in {"sddm": sddm, "userModel": users, "sessionModel": sessions,
-                  "keyboard": kbd, "config": {"clock24": "true", "unitName": "UNIT 01"},
-                  "primaryScreen": True}.items():
+                  "keyboard": kbd, "config": conf,
+                  "primaryScreen": os.environ.get("PREVIEW_PRIMARY", "1") != "0"}.items():
     ctx.setContextProperty(name, obj)
+for scr in app.screens():
+    if scr.name() == os.environ.get("PREVIEW_SCREEN"):
+        view.setScreen(scr)
+        view.setPosition(scr.geometry().topLeft())
 view.setResizeMode(QQuickView.SizeRootObjectToView)
 view.resize(W, H)
 view.setSource(QUrl.fromLocalFile(os.path.join(theme, "Main.qml")))

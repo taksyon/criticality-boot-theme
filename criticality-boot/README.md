@@ -91,8 +91,30 @@ guard, the session knob, lamp test and a successful login.
 
 The top bar shows your hostname; the bottom bar has key hints, a scrolling
 plant log and a keyboard-layout switch (shown with more than one layout).
-Second monitors get just the core. The board is designed at 1920×1200 and
-scales with the screen (×1.5 on the Yoga).
+The board is designed at 1920×1200 and scales with the screen (×1.5 on the
+Yoga).
+
+### More than one screen: the aux board
+
+The operator console goes on one screen; every other screen gets the
+**turbine hall aux board**, which takes no input:
+
+| Panel | What it shows |
+|---|---|
+| Plant overview | the live core in its vessel, pressuriser, steam generator and coolant pump; main steam through the HP and LP turbines, the condenser, feedwater and cooling tower; generator, transformer and the line out to the grid. Coolant, steam and power flow through the pipes, with live readouts |
+| Rod position | shutdown banks parked out; control bank D stepping as rod control trims power |
+| Generator | synchroscope locked at twelve o'clock, 7-segment MWe and grid frequency |
+| Sequence of events | timestamped boot sequence (GRUB, Plymouth, SDDM), plant chatter, and login attempts as they happen |
+
+The bottom bar points to the console's screen.
+
+Which screen gets the console: SDDM marks one screen primary, and that's
+Qt's first screen, not necessarily the one in front of you. Set
+`primaryOutput` (e.g. `DP-3`, as your compositor names outputs) in
+theme.conf to choose it; with the Nix package,
+`callPackage ./criticality-boot/sddm { themeConfig.primaryOutput = "DP-3"; }`
+writes it to `theme.conf.user`. The console's screen also takes keyboard
+focus, so you can type the passkey straight away.
 
 ## Install on NixOS
 
@@ -205,7 +227,8 @@ To add a resolution, add it to `grubResolutions` in `qml/Render.qml`.
 - `tools/sddm-preview/preview.py` loads the SDDM theme with mock `sddm`,
   `userModel`, `sessionModel` and `keyboard` objects (the same context
   `sddm-greeter` provides) and scripts typing, clicks and screenshots. The
-  passkey `reactor` logs in; anything else fails.
+  passkey `reactor` logs in; anything else fails. `PREVIEW_PRIMARY=0`
+  renders the aux board; see the script's docstring for named screens.
 
 ## Layout
 

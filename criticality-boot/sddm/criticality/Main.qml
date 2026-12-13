@@ -17,7 +17,6 @@ Rectangle {
     color: "#000000"
 
     readonly property real u: Math.min(width / 1920, height / 1200)
-    readonly property bool isPrimary: typeof primaryScreen === "undefined" ? true : primaryScreen
 
     // ---- theme.conf (all optional)
     function cfg(key, fallback) {
@@ -26,6 +25,35 @@ Rectangle {
     }
     readonly property bool clock24: String(cfg("clock24", "true")) !== "false"
     readonly property string unitName: cfg("unitName", "UNIT 01")
+    // output that gets the operator console, e.g. DP-3; the rest get the
+    // aux board. Unset (or not connected): SDDM's primary screen.
+    readonly property string primaryOutput: cfg("primaryOutput", "")
+
+    // ---- which board this screen shows
+    // SDDM sets primaryScreen per window, from Qt's primary screen, which
+    // need not be the one you look at; primaryOutput overrides it.
+    function screenNamed(name) {
+        var s = Qt.application.screens;
+        for (var i = 0; i < s.length; i++) if (s[i].name === name) return s[i];
+        return null;
+    }
+    readonly property var consoleScreen: primaryOutput !== "" ? screenNamed(primaryOutput) : null
+    readonly property bool isPrimary: consoleScreen
+        ? Screen.name === primaryOutput
+        : (typeof primaryScreen === "undefined" ? true : primaryScreen)
+    // where the console is from here: -1 left, 1 right, 0 unknown/overlapping
+    readonly property int consoleSide: !consoleScreen || consoleScreen.virtualX === Screen.virtualX ? 0
+        : (consoleScreen.virtualX < Screen.virtualX ? -1 : 1)
+
+    // SDDM gives keyboard focus to Qt's primary screen; take it here when the
+    // console is on another output. Retry until the window is shown and active.
+    Timer {
+        id: claimFocus
+        property int tries: 0
+        interval: 300; repeat: true
+        running: root.isPrimary && root.Window.window !== null && !root.Window.active && tries < 20
+        onTriggered: { tries++; root.Window.window.requestActivate(); pw.focusInput(); }
+    }
 
     // ---- state
     property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
@@ -155,12 +183,20 @@ Rectangle {
         }
     }
 
-    // ---- secondary screens: just the core
-    CoreMonitor {
-        visible: !root.isPrimary
+    // ---- other screens: the aux board
+    Loader {
+        active: !root.isPrimary
         anchors.centerIn: parent
-        u: root.u; k: 0.9 * root.u
-        running: !root.isPrimary
+        sourceComponent: AuxBoard {
+            u: root.u
+            unitName: root.unitName
+            hostName: sddm.hostName || ""
+            consoleOutput: root.consoleScreen ? root.primaryOutput : ""
+            consoleSide: root.consoleSide
+            power: root.power
+            outletTemp: root.outletTemp
+            pressure: root.pressure
+        }
     }
 
     // =========================================================== the board ==
