@@ -99,6 +99,9 @@ scales with the screen (×1.5 on the Yoga).
 ```nix
 # e.g. hosts/yoga9intel/plymouth.nix, with this repo at ./criticality-boot
 { pkgs, ... }:
+let
+  grubTheme = pkgs.callPackage ./criticality-boot/grub { };   # resolution ? "2880x1800"
+in
 {
   boot.plymouth = {
     enable = true;
@@ -112,9 +115,16 @@ scales with the screen (×1.5 on the Yoga).
   boot.initrd.systemd.enable = true;   # graphical LUKS prompt in initrd
   boot.initrd.verbose = false;
   boot.consoleLogLevel = 3;
-  boot.kernelParams = [ "quiet" "splash" "rd.udev.log_level=3" "udev.log_priority=3" ];
+  boot.kernelParams = [ "quiet" "splash" "rd.udev.log_level=3" "udev.log_priority=3"
+    # Draw on the framebuffer GRUB left behind (simpledrm) right away. Plymouth
+    # otherwise ignores simpledrm until its DeviceTimeout (8 s) and waits for the
+    # real GPU driver, which on a fast boot (Lunar Lake's xe loads after the
+    # initrd) arrives after boot has finished: no splash at all, just black.
+    "plymouth.use-simpledrm"
+  ];
 
-  # if the splash appears late on Lunar Lake, load the GPU driver early:
+  # Or load the GPU driver in the initrd instead (a mode switch after GRUB,
+  # then the splash on the real driver; skip plymouth.use-simpledrm then):
   # boot.initrd.kernelModules = [ "xe" ];
 
   # GRUB half (if you're on systemd-boot today, turn that off first)
@@ -123,10 +133,12 @@ scales with the screen (×1.5 on the Yoga).
     enable = true;
     efiSupport = true;
     device = "nodev";
-    theme = pkgs.callPackage ./criticality-boot/grub { };   # resolution ? "2880x1800"
+    theme = grubTheme;
     gfxmodeEfi = "2880x1800,auto";
     gfxpayloadEfi = "keep";        # keep the mode into the kernel: no flash before Plymouth
-    splashImage = null;
+    # the console's background too, so booting an entry shows the cold screen
+    # rather than an empty black box
+    splashImage = "${grubTheme}/background.png";
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 5;

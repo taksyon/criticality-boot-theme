@@ -47,7 +47,7 @@ for weight, size in dict.fromkeys(fonts):
 
 shutil.copy(bg, os.path.join(out, "background.png"))
 for f in sorted(os.listdir(os.path.join(HERE, "pixmaps"))):
-    if f.startswith(("select_", "terminal_box_")):
+    if f.startswith("select_"):
         shutil.copy(os.path.join(HERE, "pixmaps", f), out)
 
 # ---- fuse pixmaps. GRUB never draws a progress bar shorter than 28 px, so
@@ -86,11 +86,15 @@ desktop-image-scale-method: "stretch"
 desktop-color: "#000000"
 
 terminal-font: "Criticality Regular {sizes['term']}"
-terminal-box: "terminal_box_*.png"
-terminal-left: "8%"
-terminal-top: "8%"
-terminal-width: "84%"
-terminal-height: "80%"
+# The console (c, e, and what GRUB prints while it loads the kernel) spans
+# the whole screen with no box, over the same background: set it as GRUB's
+# background_image too (NixOS: boot.loader.grub.splashImage), and booting an
+# entry just drops the menu instead of flashing up an empty black box. GRUB
+# draws that image from the console's top-left, so it must start at 0,0.
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
 terminal-border: "0"
 
 # boot entries — under the status line, where Plymouth's password prompt goes
