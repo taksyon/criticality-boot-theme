@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Criticality
+Description=Reactor control room: live core monitor, annunciator panel, guarded SCRAM shutdown. Pairs with the Criticality GRUB and Plymouth themes.
+Author=taksyon
+Type=sddm-theme
+Version=0.1.0
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=criticality
+Theme-API=2.0
+QtVersion=6

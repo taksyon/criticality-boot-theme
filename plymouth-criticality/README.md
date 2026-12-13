@@ -1,9 +1,10 @@
-# Criticality — GRUB + Plymouth themes
+# Criticality — GRUB + Plymouth + SDDM themes
 
 A cyber-industrial boot sequence in the Criticality palette. GRUB shows the
 reactor cold, with a T-minus countdown. Plymouth then brings the same core up
 to criticality while you boot, puts it into SCRAM when you shut down, and
-seals containment when it needs your LUKS passphrase.
+seals containment when it needs your LUKS passphrase. SDDM opens on the
+control room with the plant at power, waiting for an operator to take the shift.
 
 ![handoff](docs/handoff.png)
 
@@ -60,8 +61,38 @@ static parts match Plymouth's first frame pixel for pixel.
   it. When it's full, Plymouth's rod bar starts filling on the same row.
 - The console and editor (C / E) open in a dark panel over the scene.
 
-Pre-built for **2880×1800** (Yoga 9), 2560×1600, 1920×1200 and 1920×1080. GRUB uses
+Pre-built for **2880×1800** (Yoga 9), 1920×1200 and 1920×1080. GRUB uses
 absolute pixel positions, so pick the one that matches your GRUB video mode.
+
+## SDDM: the control room
+
+`sddm/criticality/` is a Qt 6 SDDM theme. SDDM runs QML itself, so here the
+board is live: the same 40 core frames play, the rings spin on the GPU and
+every widget can be used.
+
+![sddm](docs/sddm.png)
+
+`docs/sddm-preview.mp4` walks through a session: a failed login, ACK, the
+guard, the session knob, lamp test and a successful login.
+
+| Panel | Widget | What it does |
+|---|---|---|
+| Core monitor | live core, k_eff **1.000** | continues from Plymouth's final frame |
+| | 3 arc gauges, flux chart recorder | simulated plant instrumentation (thermal power, outlet temp, pressure, neutron flux) |
+| Operator console | 7-segment shift clock | 24 h by default (`clock24=false` in theme.conf for AM/PM) |
+| | operator badge | hex avatar from your face icon (or an initial); ▲▼ or PgUp/PgDn switch users |
+| | passkey field | each character loads a fuel rod, as in the Plymouth prompt; shakes and shows *PASSKEY REJECTED* on failure |
+| | rotary selector | session ("reactor mode"); click or scroll the knob, click a name, or press F10 |
+| | ENGAGE | logs in; hazard stripes slide across it while authenticating |
+| Annunciator | 12 lamps wired to real state | Caps Lock, Num Lock, keyboard layout, passkey loading, auth in progress, **AUTH FAULT** and **SCRAM ARMED** (these two flash until acknowledged: click the lamp or press ACK), no-password user, operator on shift |
+| | LAMP TEST | hold it to light every lamp, as on a real panel |
+| Plant power | **SCRAM** under a flip-up guard | shutdown: lift the guard, then press. The guard drops back after 6 s; Esc closes it |
+| | hold-to-confirm buttons | restart, suspend ("hot standby"), hibernate ("cold standby"), hybrid sleep, each shown only if SDDM says it's available |
+
+The top bar shows your hostname; the bottom bar has key hints, a scrolling
+plant log and a keyboard-layout switch (shown with more than one layout).
+Second monitors get just the core. The board is designed at 1920×1200 and
+scales with the screen (×1.5 on the Yoga).
 
 ## Install on NixOS
 
@@ -99,8 +130,20 @@ absolute pixel positions, so pick the one that matches your GRUB video mode.
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 5;
+
+  # SDDM half (Qt 6 theme, so use the Qt 6 greeter)
+  services.displayManager.sddm = {
+    enable = true;
+    package = pkgs.kdePackages.sddm;
+    wayland.enable = true;
+    theme = "criticality";
+  };
+  environment.systemPackages = [ (pkgs.callPackage ./plymouth-criticality/sddm { }) ];
 }
 ```
+
+To try the SDDM theme without logging out:
+`sddm-greeter-qt6 --test-mode --theme ./sddm/criticality` (from `kdePackages.sddm`).
 
 NixOS's GRUB installer adds a `loadfont` for every `.pf2` in the theme folder
 (the theme refers to them as `Criticality Regular/Bold <size>`). Leave
@@ -147,6 +190,10 @@ To add a resolution, add it to `grubResolutions` in `qml/Render.qml`.
   and creates `/dev/dri/card0`, so run it only in a container or VM.
 - `qemu_grub.py` boots a GRUB ISO (`grub-mkrescue`) in QEMU + OVMF at any
   resolution, sends keys and takes screendumps.
+- `tools/sddm-preview/preview.py` loads the SDDM theme with mock `sddm`,
+  `userModel`, `sessionModel` and `keyboard` objects (the same context
+  `sddm-greeter` provides) and scripts typing, clicks and screenshots. The
+  passkey `reactor` logs in; anything else fails.
 
 ## Layout
 
@@ -157,7 +204,9 @@ qml/fonts/              JetBrains Mono (OFL), loaded with FontLoader
 theme/criticality/      the installable Plymouth theme
 default.nix             package for boot.plymouth.themePackages
 grub/make-theme.py      writes theme.txt + PF2 fonts for one resolution
-grub/themes/            ready-made GRUB themes (2880x1800, 2560x1600, 1920x1200, 1920x1080)
+grub/themes/            ready-made GRUB themes (2880x1800, 1920x1200, 1920x1080)
 grub/default.nix        package for boot.loader.grub.theme
+sddm/criticality/       the SDDM theme (Main.qml + components/ + assets/)
+sddm/default.nix        package for environment.systemPackages
 render.sh               re-render the PNGs and rebuild the GRUB themes
 ```

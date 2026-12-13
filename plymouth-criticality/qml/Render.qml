@@ -78,7 +78,7 @@ Window {
 
     // ---- GRUB theme: pixmaps, then backgrounds composed from the Plymouth PNGs
     // (must come after the Plymouth jobs so those images exist)
-    readonly property var grubResolutions: ["2880x1800", "2560x1600", "1920x1200", "1920x1080"]
+    readonly property var grubResolutions: ["2880x1800", "1920x1200", "1920x1080"]
 
     function grubJobs(P) {
         var px = "grub/pixmaps/", RED = "rgba(255,71,76,", BOX = "rgba(7,7,7,0.94)", EDGE = "#30363d";

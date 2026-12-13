@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
-# Re-render every PNG from the QML scenes, then rebuild the GRUB themes.
+# Re-render every PNG from the QML scenes, sync the SDDM theme's copies,
+# then rebuild the GRUB themes.
 #
 #   ./render.sh            # everything
 #   ./render.sh core       # only jobs whose name starts with "core" (skips GRUB rebuild)
@@ -18,6 +19,12 @@ if [ $# -gt 0 ]; then
 fi
 
 qml qml/Render.qml
+
+# SDDM runs live QML but plays the same core frames and digits as Plymouth
+img=theme/criticality/images
+cp $img/core-*.png $img/ring-outer.png $img/ring-hazard.png $img/glow-teal.png \
+   $img/keff.png $img/digit-c-*.png $img/bullet.png sddm/criticality/assets/
+
 for bg in grub/backgrounds/*.png; do
   python3 grub/make-theme.py "$(basename "$bg" .png)"
 done
