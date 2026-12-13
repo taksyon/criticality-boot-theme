@@ -61,7 +61,7 @@ static parts match Plymouth's first frame pixel for pixel.
   it. When it's full, Plymouth's rod bar starts filling on the same row.
 - The console and editor (C / E) open in a dark panel over the scene.
 
-Pre-built for **2880×1800** (Yoga 9), 1920×1200 and 1920×1080. GRUB uses
+Pre-built for **2880×1800** (Yoga 9), 2560×1600, 1920×1200 and 1920×1080. GRUB uses
 absolute pixel positions, so pick the one that matches your GRUB video mode.
 
 ## SDDM: the control room
@@ -204,7 +204,7 @@ qml/fonts/              JetBrains Mono (OFL), loaded with FontLoader
 theme/criticality/      the installable Plymouth theme
 default.nix             package for boot.plymouth.themePackages
 grub/make-theme.py      writes theme.txt + PF2 fonts for one resolution
-grub/themes/            ready-made GRUB themes (2880x1800, 1920x1200, 1920x1080)
+grub/themes/            ready-made GRUB themes (2880x1800, 2560x1600, 1920x1200, 1920x1080)
 grub/default.nix        package for boot.loader.grub.theme
 sddm/criticality/       the SDDM theme (Main.qml + components/ + assets/)
 sddm/default.nix        package for environment.systemPackages
