@@ -6,9 +6,9 @@ to criticality while you boot, puts it into SCRAM when you shut down, and
 seals containment when it needs your LUKS passphrase. SDDM opens on the
 control room with the plant at power, waiting for an operator to take the shift.
 
-![handoff](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/handoff.png)
+![handoff](https://raw.githubusercontent.com/taksyon/criticality-boot-theme/main/criticality-boot/docs/handoff.png)
 
-![modes](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/modes.png)
+![modes](https://raw.githubusercontent.com/taksyon/criticality-boot-theme/main/criticality-boot/docs/modes.png)
 
 `docs/criticality-boot-preview.mp4` is a capture of the real `plymouthd`
 running the theme.
@@ -70,7 +70,7 @@ absolute pixel positions, so pick the one that matches your GRUB video mode.
 board is live: the same 40 core frames play, the rings spin on the GPU and
 every widget can be used.
 
-![sddm](https://raw.githubusercontent.com/taksyon/criticality-plymouth-theme/main/plymouth-criticality/docs/sddm.png)
+![sddm](https://raw.githubusercontent.com/taksyon/criticality-boot-theme/main/criticality-boot/docs/sddm.png)
 
 `docs/sddm-preview.mp4` walks through a session: a failed login, ACK, the
 guard, the session knob, lamp test and a successful login.
@@ -97,13 +97,13 @@ scales with the screen (×1.5 on the Yoga).
 ## Install on NixOS
 
 ```nix
-# e.g. hosts/yoga9intel/plymouth.nix, with this repo at ./plymouth-criticality
+# e.g. hosts/yoga9intel/plymouth.nix, with this repo at ./criticality-boot
 { pkgs, ... }:
 {
   boot.plymouth = {
     enable = true;
     theme = "criticality";
-    themePackages = [ (pkgs.callPackage ./plymouth-criticality { }) ];
+    themePackages = [ (pkgs.callPackage ./criticality-boot { }) ];
     # optional: font for the LUKS prompt / messages (the rest is baked into PNGs)
     font = "${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf";
   };
@@ -123,7 +123,7 @@ scales with the screen (×1.5 on the Yoga).
     enable = true;
     efiSupport = true;
     device = "nodev";
-    theme = pkgs.callPackage ./plymouth-criticality/grub { };   # resolution ? "2880x1800"
+    theme = pkgs.callPackage ./criticality-boot/grub { };   # resolution ? "2880x1800"
     gfxmodeEfi = "2880x1800,auto";
     gfxpayloadEfi = "keep";        # keep the mode into the kernel: no flash before Plymouth
     splashImage = null;
@@ -138,7 +138,7 @@ scales with the screen (×1.5 on the Yoga).
     wayland.enable = true;
     theme = "criticality";
   };
-  environment.systemPackages = [ (pkgs.callPackage ./plymouth-criticality/sddm { }) ];
+  environment.systemPackages = [ (pkgs.callPackage ./criticality-boot/sddm { }) ];
 }
 ```
 
