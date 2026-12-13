@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Criticality
+Description=Cyber-industrial reactor-startup splash. Frames rendered offline from QML, composed and animated by the script module.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/criticality/images
+ScriptFile=/usr/share/plymouth/themes/criticality/criticality.script

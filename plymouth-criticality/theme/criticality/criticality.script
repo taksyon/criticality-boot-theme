@@ -1,0 +1,419 @@
+// ============================================================================
+//  CRITICALITY  —  Plymouth script theme
+//
+//  The pictures in images/ are rendered offline by ../../qml/Render.qml, sized
+//  for a 2160 px tall reference screen. This script scales them once at load,
+//  then composes and animates them at Plymouth's 50 Hz refresh:
+//
+//    core-NN.png     40-frame QML loop, flipped every 4 ticks (12.5 fps)
+//    ring-*.png      rotated live with Image.Rotate, counter-spinning
+//    glow-*.png      breathed with Math.Sin, flashes when the core goes critical
+//    digit-*.png     glyphs assembled into the k_eff readout
+//    seg-*.png       24-cell rod-withdrawal bar driven by boot progress
+//    corner.png      one bracket, rotated into all four screen corners
+//
+//  Modes:  boot      k_eff climbs toward 1.000, then CRITICAL (teal)
+//          shutdown  SCRAM: rods drop, core and rings spin down, red
+//          reboot    same as shutdown, different status line
+//          updates   maintenance outage, amber bar follows update progress
+// ============================================================================
+
+
+// ---------------------------------------------------------------- screen ----
+SW = Window.GetWidth();
+SH = Window.GetHeight();
+SX = Window.GetX();
+SY = Window.GetY();
+
+// Fit the layout (about 1300 px wide, 1650 px tall at S = 1) on any screen,
+// never upscaling: 1800p and taller → 1.0, 1080p → 0.6, portrait fits by width.
+S = Math.Min(SH / 1800, SW / 1500);
+S = Math.Max(0.3, Math.Min(S, 1));
+
+CX = SX + SW / 2;
+CY = SY + SH * 0.42;
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0.027, 0.027, 0.027);
+
+FONT = "Sans " + Math.Int(Math.Max(10, 24 * S));
+
+
+// --------------------------------------------------------------- helpers ----
+fun px(v) {
+    return Math.Int(v * S + 0.5);
+}
+
+fun load(file) {
+    img = Image(file);
+    return img.Scale(px(img.GetWidth()), px(img.GetHeight()));
+}
+
+// centre a sprite on (x, y) given the image it shows
+fun centre(sprite, img, x, y) {
+    sprite.SetX(Math.Int(x - img.GetWidth() / 2));
+    sprite.SetY(Math.Int(y - img.GetHeight() / 2));
+}
+
+fun make(img, x, y, z, opacity) {
+    s = Sprite(img);
+    centre(s, img, x, y);
+    s.SetZ(z);
+    s.SetOpacity(opacity);
+    return s;
+}
+
+
+// ------------------------------------------------------------------ mode ----
+MODE = Plymouth.GetMode();
+SCRAM = 0;
+UPDATES = 0;
+if (MODE == "shutdown" || MODE == "reboot") SCRAM = 1;
+if (MODE == "updates" || MODE == "system-upgrade" || MODE == "firmware-upgrade") UPDATES = 1;
+
+
+// ------------------------------------------------------------- the core -----
+CORE_FRAMES = 40;
+for (i = 0; i < CORE_FRAMES; i++) {
+    if (i < 10) name = "core-0" + i + ".png";
+    else        name = "core-" + i + ".png";
+    core_img[i] = load(name);
+}
+
+glow_teal_img = load("glow-teal.png");
+glow_red_img  = load("glow-red.png");
+ring_outer_img  = load("ring-outer.png");
+ring_hazard_img = load("ring-hazard.png");
+if (SCRAM) trefoil_img = load("trefoil-red.png");
+else       trefoil_img = load("trefoil-amber.png");
+
+if (SCRAM) glow = make(glow_red_img,  CX, CY, 1, 0.8);
+else       glow = make(glow_teal_img, CX, CY, 1, 0.8);
+ring_outer  = make(ring_outer_img,  CX, CY, 2, 1);
+ring_hazard = make(ring_hazard_img, CX, CY, 3, 1);
+core        = make(core_img[0],     CX, CY, 4, 1);
+trefoil     = make(trefoil_img,     CX, CY, 5, 0);
+
+
+// ---------------------------------------------------------------- status ----
+status_startup  = load("status-startup.png");
+status_critical = load("status-critical.png");
+status_scram    = load("status-scram.png");
+status_restart  = load("status-restart.png");
+status_update   = load("status-update.png");
+
+if (MODE == "reboot")  status_first = status_restart;
+else if (SCRAM)        status_first = status_scram;
+else if (UPDATES)      status_first = status_update;
+else                   status_first = status_startup;
+status = make(status_first, CX, CY + px(578), 10, 1);
+
+
+// ------------------------------------------------------- rod-withdrawal bar --
+BAR_N   = 24;
+BAR_ADV = 42 * S;                              // body 34 + gap 8
+BAR_W   = BAR_ADV * BAR_N - 8 * S;
+BAR_L   = CX - BAR_W / 2;
+BAR_R   = CX + BAR_W / 2;
+BAR_Y   = CY + px(514);
+
+seg_off   = load("seg-off.png");
+seg_red   = load("seg-red.png");
+seg_teal  = load("seg-teal.png");
+seg_amber = load("seg-amber.png");
+
+for (i = 0; i < BAR_N; i++)
+    bar[i] = make(seg_off, BAR_L + 17 * S + i * BAR_ADV, BAR_Y, 10, 1);
+
+fun show_bar(lit, seg) {
+    for (i = 0; i < BAR_N; i++) {
+        if (i < lit) bar[i].SetImage(seg);
+        else         bar[i].SetImage(seg_off);
+    }
+}
+
+
+// ------------------------------------------------------------ k_eff readout --
+KEFF_Y = CY + px(450);
+keff_img = load("keff.png");
+keff = make(keff_img, BAR_L + keff_img.GetWidth() / 2 - px(6), KEFF_Y, 10, 1);
+
+for (i = 0; i < 10; i++) {
+    digit_n[i] = load("digit-n-" + i + ".png");
+    digit_c[i] = load("digit-c-" + i + ".png");
+    digit_r[i] = load("digit-r-" + i + ".png");
+}
+digit_n[10] = load("digit-n-dot.png");          // index 10 is the decimal point
+digit_c[10] = load("digit-c-dot.png");
+digit_r[10] = load("digit-r-dot.png");
+
+DIGIT_ADV = 34 * S;
+for (i = 0; i < 5; i++)
+    readout[i] = make(digit_n[0], BAR_R - (4.5 - i) * DIGIT_ADV, KEFF_Y, 10, 1);
+
+fun glyph(style, n) {
+    if (style == 1) return digit_c[n];
+    if (style == 2) return digit_r[n];
+    return digit_n[n];
+}
+
+// v = round(k_eff * 1000); shows "0.987" or "1.000"
+fun show_k(v, style) {
+    lead = 0;
+    if (v >= 1000) { lead = 1; v = 0; }
+    hundreds = Math.Int(v / 100);
+    tens     = Math.Int(v / 10) - 10 * hundreds;
+    ones     = v - 10 * Math.Int(v / 10);
+    readout[0].SetImage(glyph(style, lead));
+    readout[1].SetImage(glyph(style, 10));
+    readout[2].SetImage(glyph(style, hundreds));
+    readout[3].SetImage(glyph(style, tens));
+    readout[4].SetImage(glyph(style, ones));
+}
+
+
+// ------------------------------------------------------------- HUD frame ----
+corner_img = load("corner.png");
+M = px(60);
+// the bracket is drawn for the top-left; quarter turns place the rest
+corner[0] = make(corner_img,                          SX + M,      SY + M,      20, 1);
+corner[1] = make(corner_img.Rotate(Math.Pi / 2),      SX + SW - M, SY + M,      20, 1);
+corner[2] = make(corner_img.Rotate(Math.Pi),          SX + SW - M, SY + SH - M, 20, 1);
+corner[3] = make(corner_img.Rotate(Math.Pi * 1.5),    SX + M,      SY + SH - M, 20, 1);
+
+hud_l_img = load("hud-left.png");
+hud_r_img = load("hud-right.png");
+hud_l = make(hud_l_img, SX + M + px(40) + hud_l_img.GetWidth() / 2,       SY + SH - M, 20, 1);
+hud_r = make(hud_r_img, SX + SW - M - px(40) - hud_r_img.GetWidth() / 2,  SY + SH - M, 20, 1);
+
+
+// -------------------------------------------------------- password prompt ---
+MAX_BULLETS = 40;
+auth_label = make(load("status-auth.png"), CX, CY + px(678), 30, 0);
+field_img  = load("field.png");
+FIELD_Y    = CY + px(768);
+field      = make(field_img, CX, FIELD_Y, 30, 0);
+FIELD_L    = CX - field_img.GetWidth() / 2;
+
+bullet_img = load("bullet.png");
+for (i = 0; i < MAX_BULLETS; i++)
+    bullet[i] = make(bullet_img, FIELD_L + px(196) + i * 18 * S, FIELD_Y, 31, 0);
+
+prompt_sprite = Sprite();
+prompt_sprite.SetZ(31);
+prompt_sprite.SetOpacity(0);
+entry_sprite = Sprite();
+entry_sprite.SetZ(31);
+entry_sprite.SetOpacity(0);
+
+fun show_prompt(text) {
+    if (text == "") {
+        prompt_sprite.SetOpacity(0);
+        return;
+    }
+    img = Image.Text(text, 0.545, 0.580, 0.620, 1, FONT);
+    prompt_sprite.SetImage(img);
+    centre(prompt_sprite, img, CX, FIELD_Y + px(80));
+    prompt_sprite.SetOpacity(1);
+}
+
+fun set_auth_visible(o) {
+    auth_label.SetOpacity(o);
+    field.SetOpacity(o);
+    if (o == 0) {
+        prompt_sprite.SetOpacity(0);
+        entry_sprite.SetOpacity(0);
+        for (i = 0; i < MAX_BULLETS; i++) bullet[i].SetOpacity(0);
+    }
+}
+
+fun display_normal_cb() {
+    global.prompting = 0;
+    set_auth_visible(0);
+}
+
+fun display_password_cb(prompt, bullets) {
+    global.prompting = 1;
+    set_auth_visible(1);
+    show_prompt(prompt);
+    entry_sprite.SetOpacity(0);
+    for (i = 0; i < MAX_BULLETS; i++) {
+        if (i < bullets) bullet[i].SetOpacity(1);
+        else             bullet[i].SetOpacity(0);
+    }
+}
+
+fun display_question_cb(prompt, entry) {
+    global.prompting = 1;
+    set_auth_visible(1);
+    show_prompt(prompt);
+    for (i = 0; i < MAX_BULLETS; i++) bullet[i].SetOpacity(0);
+    if (entry == "") {
+        entry_sprite.SetOpacity(0);
+        return;
+    }
+    img = Image.Text(entry, 1.0, 0.710, 0.278, 1, FONT);
+    entry_sprite.SetImage(img);
+    entry_sprite.SetX(Math.Int(FIELD_L + px(190)));
+    entry_sprite.SetY(Math.Int(FIELD_Y - img.GetHeight() / 2));
+    entry_sprite.SetOpacity(1);
+}
+
+
+// --------------------------------------------------------------- messages ---
+message_sprite = Sprite();
+message_sprite.SetZ(40);
+message_sprite.SetOpacity(0);
+
+fun display_message_cb(text) {
+    img = Image.Text(text, 0.788, 0.820, 0.851, 1, FONT);
+    message_sprite.SetImage(img);
+    centre(message_sprite, img, CX, SY + M);           // top edge, clear of the prompt
+    message_sprite.SetOpacity(1);
+}
+
+fun hide_message_cb(text) {
+    message_sprite.SetOpacity(0);
+}
+
+
+// ------------------------------------------------------------- animation ----
+tick = 0;
+frame = 0;
+reported = 0;        // progress from Plymouth, 0..1
+shown = 0;           // smoothed value actually drawn
+if (SCRAM) shown = 1;
+flash = 0;
+was_critical = 0;
+prompting = 0;
+outer_angle = 0;
+hazard_angle = 0;
+last_lit = -1;
+last_v = -1;
+last_style = -1;
+
+fun refresh_cb() {
+    global.tick = tick + 1;
+    breathe = 0.5 + 0.5 * Math.Sin(tick * 0.045);
+
+    // --- progress -------------------------------------------------------
+    if (SCRAM) {
+        // rods drop over ~3.5 s regardless of what systemd is doing
+        global.shown = Math.Max(0, 1 - tick / 175);
+    } else if (UPDATES) {
+        global.shown = shown + (reported - shown) * 0.08;
+    } else {
+        // a slow time-based floor keeps things moving if progress stalls;
+        // it tops out at 0.6 so only real progress can reach criticality
+        floor = Math.Min(tick / 700, 0.6);
+        target = Math.Max(reported, floor);
+        global.shown = shown + (target - shown) * 0.05;
+    }
+
+    // --- k_eff ------------------------------------------------------------
+    if (SCRAM) {
+        k = 0.88 + 0.12 * shown * shown;
+    } else if (UPDATES) {
+        k = 0.88;
+    } else {
+        p = Math.Min(shown / 0.8, 1);
+        k = 1 - 0.12 * (1 - p) * (1 - p);
+    }
+    v = Math.Int(k * 1000 + 0.5);
+
+    critical = 0;
+    if (!SCRAM && !UPDATES && v >= 1000) critical = 1;
+    if (critical && !was_critical) {
+        global.flash = 1;
+        status.SetImage(status_critical);
+    }
+    global.was_critical = critical;
+    global.flash = flash * 0.965;
+
+    // --- core loop --------------------------------------------------------
+    if (tick % 4 == 0) {
+        global.frame = (frame + 1) % CORE_FRAMES;
+        core.SetImage(core_img[frame]);
+    }
+
+    // --- rings: counter-rotating, spinning down during SCRAM --------------
+    spin = 1;
+    if (SCRAM) spin = 0.1 + 0.9 * shown;
+    if (critical) spin = 1.6;
+    if (tick % 2 == 0) {
+        global.outer_angle = outer_angle + 0.006 * spin;
+        global.hazard_angle = hazard_angle - 0.010 * spin;
+        ring_outer.SetImage(ring_outer_img.Rotate(outer_angle));
+        ring_hazard.SetImage(ring_hazard_img.Rotate(hazard_angle));
+    }
+
+    // --- glow, core and trefoil opacity -----------------------------------
+    g = 0.55 + 0.30 * breathe;
+    if (critical) g = 0.80 + 0.20 * breathe;
+    if (SCRAM) g = (0.35 + 0.35 * breathe) * (0.25 + 0.75 * shown);
+    g = Math.Min(1, g + 0.7 * flash);
+
+    core_o = 1;
+    tref_o = 0;
+    if (SCRAM) {
+        core_o = 0.2 + 0.8 * shown;
+        tref_o = Math.Min(1, (1 - shown) * 1.4) * (0.7 + 0.3 * breathe);
+    }
+    if (prompting) {
+        g = g * 0.45;
+        core_o = 0.3;
+        tref_o = 0.65 + 0.35 * breathe;
+    }
+    glow.SetOpacity(g);
+    core.SetOpacity(core_o);
+    trefoil.SetOpacity(tref_o);
+
+    // --- readout + bar (only touched when something changed) --------------
+    style = 0;
+    seg = seg_red;
+    if (SCRAM)    { style = 2; seg = seg_red; }
+    if (UPDATES)  { style = 0; seg = seg_amber; }
+    if (critical) { style = 1; seg = seg_teal; }
+
+    lit = Math.Int(shown * BAR_N + 0.5);
+    if (lit != last_lit || style != last_style) {
+        show_bar(lit, seg);
+        global.last_lit = lit;
+    }
+    if (v != last_v || style != last_style) {
+        show_k(v, style);
+        global.last_v = v;
+    }
+    global.last_style = style;
+}
+
+
+// -------------------------------------------------------------- callbacks ---
+fun boot_progress_cb(duration, progress) {
+    if (!UPDATES) global.reported = progress;       // updates mode follows the update, not the clock
+}
+
+fun system_update_cb(progress) {
+    if (progress > 1) progress = progress / 100;    // accept 0..100 or 0..1
+    global.reported = progress;
+}
+
+fun quit_cb() {
+    if (!SCRAM && !UPDATES) {
+        global.reported = 1;
+        global.shown = 1;
+        refresh_cb();
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh_cb);
+Plymouth.SetBootProgressFunction(boot_progress_cb);
+Plymouth.SetSystemUpdateFunction(system_update_cb);
+Plymouth.SetDisplayNormalFunction(display_normal_cb);
+Plymouth.SetDisplayPasswordFunction(display_password_cb);
+Plymouth.SetDisplayQuestionFunction(display_question_cb);
+Plymouth.SetDisplayMessageFunction(display_message_cb);
+Plymouth.SetHideMessageFunction(hide_message_cb);
+Plymouth.SetQuitFunction(quit_cb);
+
+refresh_cb();
