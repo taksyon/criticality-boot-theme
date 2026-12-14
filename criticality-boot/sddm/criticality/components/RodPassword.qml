@@ -52,14 +52,22 @@ Item {
             x: sep.x + 22 * field.u
             anchors.verticalCenter: parent.verticalCenter
             spacing: -4 * field.u
+            // A rod per slot, made once: each shows while there's a
+            // character for it. (A model of the length itself rebuilt every
+            // rod on each key, and they all faded in again: a flicker.)
             Repeater {
-                model: Math.min(input.text.length, field.maxRods)
+                model: field.maxRods
                 Image {
+                    id: rod
+                    readonly property bool loaded: index < input.text.length
                     source: Qt.resolvedUrl("../assets/bullet.png")
                     width: 21 * field.u; height: 35 * field.u
                     smooth: true; mipmap: true
-                    // newest rod drops in
-                    NumberAnimation on opacity { from: 0; to: 1; duration: 140 }
+                    // out of the row while empty, so the open slot follows
+                    visible: loaded
+                    // only the newest rod drops in
+                    onLoadedChanged: if (loaded) dropIn.restart()
+                    NumberAnimation { id: dropIn; target: rod; property: "opacity"; from: 0; to: 1; duration: 140 }
                 }
             }
             // blinking empty slot where the next rod goes
