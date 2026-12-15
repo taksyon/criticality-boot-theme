@@ -20,7 +20,7 @@ Rectangle {
         anchors.centerIn: parent
         text: b.label
         color: ma.containsMouse || b.active ? P.bright : P.subtext0
-        font { family: "JetBrains Mono"; pixelSize: 13 * b.u; weight: Font.Medium; letterSpacing: 3 * b.u }
+        font { family: "Hack"; pixelSize: 13 * b.u; weight: Font.Medium; letterSpacing: 3 * b.u }
     }
     MouseArea {
         id: ma

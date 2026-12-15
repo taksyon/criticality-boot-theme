@@ -34,7 +34,7 @@ Item {
             y: rods.trackTop + rods.trackH * (1 - modelData / rods.full) - height / 2
             text: modelData
             color: P.surface2
-            font { family: "JetBrains Mono"; pixelSize: 10 * rods.u }
+            font { family: "Hack"; pixelSize: 10 * rods.u }
         }
     }
 
@@ -53,7 +53,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: rods.names[index]
                     color: parent.moving ? P.amber : P.subtext0
-                    font { family: "JetBrains Mono"; pixelSize: 13 * rods.u; weight: Font.Bold; letterSpacing: 1 * rods.u }
+                    font { family: "Hack"; pixelSize: 13 * rods.u; weight: Font.Bold; letterSpacing: 1 * rods.u }
                 }
                 Rectangle {
                     width: 46 * rods.u; height: rods.trackH
@@ -86,7 +86,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: (parent.pos < 100 ? "0" : "") + parent.pos
                     color: parent.moving ? P.amber : P.text
-                    font { family: "JetBrains Mono"; pixelSize: 14 * rods.u; weight: Font.Bold }
+                    font { family: "Hack"; pixelSize: 14 * rods.u; weight: Font.Bold }
                 }
             }
         }
@@ -96,13 +96,13 @@ Item {
         x: 46 * rods.u; y: 312 * rods.u
         text: "SHUTDOWN  ·  ALL OUT"
         color: P.overlay0
-        font { family: "JetBrains Mono"; pixelSize: 11 * rods.u; letterSpacing: 2 * rods.u }
+        font { family: "Hack"; pixelSize: 11 * rods.u; letterSpacing: 2 * rods.u }
     }
     Text {
         anchors.right: parent.right; anchors.rightMargin: 26 * rods.u
         y: 312 * rods.u
         text: "CONTROL  ·  AUTO"
         color: P.amber
-        font { family: "JetBrains Mono"; pixelSize: 11 * rods.u; letterSpacing: 2 * rods.u; weight: Font.Bold }
+        font { family: "Hack"; pixelSize: 11 * rods.u; letterSpacing: 2 * rods.u; weight: Font.Bold }
     }
 }

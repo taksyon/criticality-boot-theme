@@ -37,7 +37,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "PASSKEY"
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 14 * field.u; letterSpacing: 4 * field.u }
+            font { family: "Hack"; pixelSize: 14 * field.u; letterSpacing: 4 * field.u }
         }
         Rectangle {
             id: sep
@@ -89,7 +89,7 @@ Item {
             visible: input.text.length > field.maxRods
             text: "+" + (input.text.length - field.maxRods)
             color: P.amber
-            font { family: "JetBrains Mono"; pixelSize: 14 * field.u; weight: Font.Bold }
+            font { family: "Hack"; pixelSize: 14 * field.u; weight: Font.Bold }
         }
         Text {
             x: rods.x + 18 * field.u
@@ -97,7 +97,7 @@ Item {
             visible: input.text.length === 0
             text: field.fault ? "PASSKEY REJECTED" : "LOAD PASSKEY"
             color: field.fault ? P.red : P.surface2
-            font { family: "JetBrains Mono"; pixelSize: 14 * field.u; letterSpacing: 4 * field.u }
+            font { family: "Hack"; pixelSize: 14 * field.u; letterSpacing: 4 * field.u }
         }
 
         TextInput {

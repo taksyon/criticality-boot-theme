@@ -28,7 +28,7 @@ Canvas {
         }
 
         // bearing numerals
-        ctx.font = "500 15px 'JetBrains Mono'";
+        ctx.font = "15px 'Hack'";
         ctx.fillStyle = P.overlay0;
         ctx.textAlign = "center";
         for (var n = 0; n < 6; n++) {

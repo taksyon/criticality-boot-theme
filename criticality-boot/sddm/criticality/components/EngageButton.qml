@@ -45,14 +45,14 @@ Item {
         anchors.centerIn: parent
         text: btn.busy ? "AUTHENTICATING" : "ENGAGE"
         color: ma.pressed ? P.black : (btn.busy ? P.amber : P.bright)
-        font { family: "JetBrains Mono"; pixelSize: 22 * btn.u; weight: Font.Bold; letterSpacing: 10 * btn.u }
+        font { family: "Hack"; pixelSize: 22 * btn.u; weight: Font.Bold; letterSpacing: 10 * btn.u }
     }
     Text {
         anchors { right: parent.right; rightMargin: 22 * btn.u; verticalCenter: parent.verticalCenter }
         visible: !btn.busy
         text: "ENTER"
         color: ma.pressed ? P.black : P.overlay0
-        font { family: "JetBrains Mono"; pixelSize: 12 * btn.u; letterSpacing: 3 * btn.u }
+        font { family: "Hack"; pixelSize: 12 * btn.u; letterSpacing: 3 * btn.u }
     }
 
     MouseArea {

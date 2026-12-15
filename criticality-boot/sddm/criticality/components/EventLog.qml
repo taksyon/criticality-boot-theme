@@ -54,18 +54,18 @@ Item {
                 Text {
                     text: model.t
                     color: P.overlay0
-                    font { family: "JetBrains Mono"; pixelSize: 12 * log.u }
+                    font { family: "Hack"; pixelSize: 12 * log.u }
                 }
                 Text {
                     width: 52 * log.u
                     text: model.src
                     color: log.colorOf(model.level)
-                    font { family: "JetBrains Mono"; pixelSize: 12 * log.u; weight: Font.Bold; letterSpacing: 1 * log.u }
+                    font { family: "Hack"; pixelSize: 12 * log.u; weight: Font.Bold; letterSpacing: 1 * log.u }
                 }
                 Text {
                     text: model.msg
                     color: model.level === "info" ? P.subtext0 : log.colorOf(model.level)
-                    font { family: "JetBrains Mono"; pixelSize: 12 * log.u; letterSpacing: 1 * log.u }
+                    font { family: "Hack"; pixelSize: 12 * log.u; letterSpacing: 1 * log.u }
                 }
             }
         }

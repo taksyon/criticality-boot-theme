@@ -24,13 +24,13 @@ Item {
         id: title
         text: chart.label
         color: P.overlay0
-        font { family: "JetBrains Mono"; pixelSize: 11 * chart.u; letterSpacing: 2 * chart.u }
+        font { family: "Hack"; pixelSize: 11 * chart.u; letterSpacing: 2 * chart.u }
     }
     Text {
         anchors.right: parent.right
         text: chart.samples.length ? chart.samples[chart.samples.length - 1].toFixed(3) : ""
         color: chart.color
-        font { family: "JetBrains Mono"; pixelSize: 12 * chart.u; weight: Font.Bold }
+        font { family: "Hack"; pixelSize: 12 * chart.u; weight: Font.Bold }
     }
 
     Canvas {

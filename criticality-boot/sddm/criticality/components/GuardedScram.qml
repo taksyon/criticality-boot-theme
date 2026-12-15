@@ -83,7 +83,7 @@ Item {
             anchors.centerIn: parent
             text: "SCRAM"
             color: "#2b0607"
-            font { family: "JetBrains Mono"; pixelSize: 24 * s.u; weight: Font.ExtraBold; letterSpacing: 3 * s.u }
+            font { family: "Hack"; pixelSize: 24 * s.u; weight: Font.ExtraBold; letterSpacing: 3 * s.u }
         }
         MouseArea {
             id: btnMa
@@ -129,7 +129,7 @@ Item {
             visible: !s.open
             text: "LIFT GUARD"
             color: Qt.rgba(0.55, 0.91, 0.86, 0.8)
-            font { family: "JetBrains Mono"; pixelSize: 12 * s.u; weight: Font.Bold; letterSpacing: 3 * s.u }
+            font { family: "Hack"; pixelSize: 12 * s.u; weight: Font.Bold; letterSpacing: 3 * s.u }
         }
         MouseArea {
             anchors.fill: parent
@@ -146,13 +146,13 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: "REACTOR TRIP"
             color: P.red
-            font { family: "JetBrains Mono"; pixelSize: 16 * s.u; weight: Font.Bold; letterSpacing: 4 * s.u }
+            font { family: "Hack"; pixelSize: 16 * s.u; weight: Font.Bold; letterSpacing: 4 * s.u }
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: s.open ? "ARMED  ·  PRESS TO SHUT DOWN" : "SHUT DOWN"
             color: s.open ? P.amber : P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 11 * s.u; letterSpacing: 2 * s.u }
+            font { family: "Hack"; pixelSize: 11 * s.u; letterSpacing: 2 * s.u }
         }
     }
 }

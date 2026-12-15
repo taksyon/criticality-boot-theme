@@ -29,13 +29,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: panel.title
             color: P.text
-            font { family: "JetBrains Mono"; pixelSize: 15 * u; weight: Font.Medium; letterSpacing: 4 * u }
+            font { family: "Hack"; pixelSize: 15 * u; weight: Font.Medium; letterSpacing: 4 * u }
         }
         Text {
             anchors { right: parent.right; rightMargin: 18 * u; verticalCenter: parent.verticalCenter }
             text: panel.tag
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 12 * u; letterSpacing: 3 * u }
+            font { family: "Hack"; pixelSize: 12 * u; letterSpacing: 3 * u }
         }
         Rectangle { y: parent.height - height; width: parent.width; height: Math.max(1, u); color: P.surface1 }
     }

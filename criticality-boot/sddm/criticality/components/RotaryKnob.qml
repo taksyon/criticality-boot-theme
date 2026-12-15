@@ -28,7 +28,7 @@ Item {
             var cx = width / 2, cy = height / 2, r = width * 0.47;
             ctx.strokeStyle = P.surface1; ctx.lineWidth = 1.5 * knob.u;
             ctx.beginPath(); ctx.arc(cx, cy, r - 18 * knob.u, 0, Math.PI * 2); ctx.stroke();
-            ctx.font = "500 " + Math.round(12 * knob.u) + "px 'JetBrains Mono'";
+            ctx.font = "500 " + Math.round(12 * knob.u) + "px 'Hack'";
             ctx.textAlign = "center";
             for (var i = 0; i < knob.count; i++) {
                 var a = (knob.angleFor(i) - 90) * Math.PI / 180;

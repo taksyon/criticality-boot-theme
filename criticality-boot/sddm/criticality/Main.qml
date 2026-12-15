@@ -188,10 +188,10 @@ Rectangle {
         }
     }
 
-    FontLoader { source: "assets/fonts/JetBrainsMono-Medium.ttf" }
-    FontLoader { source: "assets/fonts/JetBrainsMono-Bold.ttf" }
-    FontLoader { source: "assets/fonts/JetBrainsMono-ExtraBold.ttf" }
-    FontLoader { source: "assets/fonts/JetBrainsMono-MediumItalic.ttf" }
+    FontLoader { source: "assets/fonts/Hack-Regular.ttf" }
+    FontLoader { source: "assets/fonts/Hack-Bold.ttf" }
+    FontLoader { source: "assets/fonts/Hack-Italic.ttf" }
+    FontLoader { source: "assets/fonts/Hack-BoldItalic.ttf" }
 
     // ---- background: Plymouth's gradient plus a faint drafting grid
     Rectangle {
@@ -254,13 +254,13 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "CONTROL ROOM  //  " + root.unitName
                 color: P.text
-                font { family: "JetBrains Mono"; pixelSize: 16 * board.u; weight: Font.Medium; letterSpacing: 5 * board.u }
+                font { family: "Hack"; pixelSize: 16 * board.u; weight: Font.Medium; letterSpacing: 5 * board.u }
             }
             Text {
                 anchors.centerIn: parent
                 text: (sddm.hostName || "").toUpperCase()
                 color: P.overlay0
-                font { family: "JetBrains Mono"; pixelSize: 14 * board.u; letterSpacing: 6 * board.u }
+                font { family: "Hack"; pixelSize: 14 * board.u; letterSpacing: 6 * board.u }
             }
             Row {
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -278,7 +278,7 @@ Rectangle {
                 Text {
                     text: "REACTOR AT POWER"
                     color: P.teal
-                    font { family: "JetBrains Mono"; pixelSize: 15 * board.u; weight: Font.Bold; letterSpacing: 5 * board.u }
+                    font { family: "Hack"; pixelSize: 15 * board.u; weight: Font.Bold; letterSpacing: 5 * board.u }
                 }
             }
         }
@@ -405,14 +405,14 @@ Rectangle {
                     Text {
                         text: "REACTOR MODE  ·  SESSION"
                         color: P.overlay0
-                        font { family: "JetBrains Mono"; pixelSize: 12 * board.u; letterSpacing: 3 * board.u }
+                        font { family: "Hack"; pixelSize: 12 * board.u; letterSpacing: 3 * board.u }
                     }
                     Text {
                         width: parent.width
                         elide: Text.ElideRight
                         text: (root.sessionIndex + 1) + "  " + root.sessionName.toUpperCase()
                         color: P.amber
-                        font { family: "JetBrains Mono"; pixelSize: 22 * board.u; weight: Font.Bold; letterSpacing: 2 * board.u }
+                        font { family: "Hack"; pixelSize: 22 * board.u; weight: Font.Bold; letterSpacing: 2 * board.u }
                     }
                     Repeater {
                         model: sessions.count
@@ -422,7 +422,7 @@ Rectangle {
                             visible: index !== root.sessionIndex && index < 5
                             text: (index + 1) + "  " + (sessions.itemAt(index) ? sessions.itemAt(index).sName : "")
                             color: P.overlay0
-                            font { family: "JetBrains Mono"; pixelSize: 13 * board.u; letterSpacing: 1 * board.u }
+                            font { family: "Hack"; pixelSize: 13 * board.u; letterSpacing: 1 * board.u }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.sessionIndex = index }
                         }
                     }
@@ -444,7 +444,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: root.message
                 color: root.authFault ? P.red : (root.onShift ? P.teal : P.subtext0)
-                font { family: "JetBrains Mono"; pixelSize: 13 * board.u; letterSpacing: 3 * board.u }
+                font { family: "Hack"; pixelSize: 13 * board.u; letterSpacing: 3 * board.u }
             }
         }
 
@@ -518,7 +518,7 @@ Rectangle {
                 y: tiles.y + tiles.height + 34 * board.u
                 text: "CLICK A FLASHING LAMP TO ACK"
                 color: P.surface2
-                font { family: "JetBrains Mono"; pixelSize: 11 * board.u; letterSpacing: 2 * board.u }
+                font { family: "Hack"; pixelSize: 11 * board.u; letterSpacing: 2 * board.u }
             }
         }
 
@@ -580,7 +580,7 @@ Rectangle {
                 text: "PGUP/PGDN OPERATOR  ·  F10 MODE  ·  ENTER ENGAGE  ·  ESC CLEAR"
                       + (root.canSwipe ? "  ·  3-FINGER SWIPE ◄ PLANT" : "")
                 color: P.surface2
-                font { family: "JetBrains Mono"; pixelSize: 12 * board.u; letterSpacing: 2 * board.u }
+                font { family: "Hack"; pixelSize: 12 * board.u; letterSpacing: 2 * board.u }
             }
             Ticker {
                 u: board.u
@@ -644,7 +644,7 @@ Rectangle {
             anchors.centerIn: parent
             text: "OPERATOR ON SHIFT"
             color: P.teal
-            font { family: "JetBrains Mono"; pixelSize: 30 * root.u; weight: Font.Bold; letterSpacing: 12 * root.u }
+            font { family: "Hack"; pixelSize: 30 * root.u; weight: Font.Bold; letterSpacing: 12 * root.u }
         }
     }
 

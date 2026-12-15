@@ -12,7 +12,7 @@ Canvas {
         var ctx = getContext("2d");
         ctx.reset();
         var hex = "#" + color.toString().substr(-6);
-        ctx.font = "700 54px 'JetBrains Mono'";
+        ctx.font = "700 54px 'Hack'";
         ctx.textAlign = "center";
         if (glow > 0) {
             ctx.save();

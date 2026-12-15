@@ -43,12 +43,12 @@ Item {
         Text {
             text: hb.label
             color: P.bright
-            font { family: "JetBrains Mono"; pixelSize: 16 * hb.u; weight: Font.Bold; letterSpacing: 3 * hb.u }
+            font { family: "Hack"; pixelSize: 16 * hb.u; weight: Font.Bold; letterSpacing: 3 * hb.u }
         }
         Text {
             text: hb.progress > 0 && hb.progress < 1 ? "HOLD…  " + Math.round(hb.progress * 100) + "%" : hb.detail
             color: hb.progress > 0 ? hb.accent : P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 11 * hb.u; letterSpacing: 2 * hb.u }
+            font { family: "Hack"; pixelSize: 11 * hb.u; letterSpacing: 2 * hb.u }
         }
     }
 

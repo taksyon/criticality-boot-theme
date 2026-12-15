@@ -111,9 +111,9 @@ The bottom bar points to the console's screen.
 Which screen gets the console: SDDM marks one screen primary, and that's
 Qt's first screen, not necessarily the one in front of you. Set
 `primaryOutput` (e.g. `DP-3`, as your compositor names outputs) in
-theme.conf to choose it; with the Nix package,
-`callPackage ./criticality-boot/sddm { themeConfig.primaryOutput = "DP-3"; }`
-writes it to `theme.conf.user`. The console's screen also takes keyboard
+theme.conf to choose it; on NixOS,
+`criticality-boot.sddm.settings.primaryOutput = "DP-3";` (or the package's
+`sddmThemeConfig` argument) writes it to `theme.conf.user`. The console's screen also takes keyboard
 focus, so you can type the passkey straight away.
 
 ### Touchpad: swipe to the plant overview
@@ -135,13 +135,8 @@ keyboard LEDs the compositor drives (`/sys/class/leds/*::capslock` and
 where SDDM's KWin (`--locale1`) gets its keymap. Without it, or with no
 keyboard LEDs, the lamps follow SDDM. It works with SDDM's
 KWin compositor, which runs without global shortcuts and so passes
-three-finger swipes on to the greeter. On NixOS:
-
-```nix
-services.displayManager.sddm.extraPackages = [
-  (pkgs.callPackage ./criticality-boot/sddm/input { })
-];
-```
+three-finger swipes on to the greeter. On NixOS the package's `sddm` output
+carries it, and the module adds it to `services.displayManager.sddm.extraPackages`.
 
 Elsewhere, build it against the Qt 6 that runs `sddm-greeter-qt6` and install
 it into a QML import path the greeter sees:
@@ -149,21 +144,36 @@ it into a QML import path the greeter sees:
 
 ## Install on NixOS
 
-```nix
-# e.g. hosts/yoga9intel/plymouth.nix, with this repo at ./criticality-boot
-{ pkgs, ... }:
-let
-  grubTheme = pkgs.callPackage ./criticality-boot/grub { };   # resolution ? "2880x1800"
-in
-{
-  boot.plymouth = {
-    enable = true;
-    theme = "criticality";
-    themePackages = [ (pkgs.callPackage ./criticality-boot { }) ];
-    # optional: font for the LUKS prompt / messages (the rest is baked into PNGs)
-    font = "${pkgs.jetbrains-mono}/share/fonts/truetype/JetBrainsMono-Regular.ttf";
-  };
+The repo is a flake with a NixOS module:
 
+```nix
+# flake.nix
+inputs.criticality-boot.url = "github:taksyon/criticality-boot-theme";
+
+# in your nixosSystem's modules
+criticality-boot.nixosModules.default
+{
+  criticality-boot.enable = true;           # GRUB, Plymouth and SDDM
+  criticality-boot.grub.resolution = "2880x1800";   # or 2560x1600, 1920x1200, 1920x1080
+  # criticality-boot.sddm.settings.primaryOutput = "DP-3";
+  # criticality-boot.grub.enable = false;   # any stage can be left out
+}
+```
+
+The module sets the themes: `boot.plymouth` (on, with the theme and a Hack
+font for the LUKS prompt), `boot.loader.grub.theme`, and SDDM's theme, its
+Qt 6 greeter and the input module. It doesn't turn GRUB or SDDM on, or quiet
+the boot. Without flakes, `pkgs.callPackage ./nix/local.nix { }` builds the
+package from a checkout: one package with an output per stage, `.plymouth`
+(for `boot.plymouth.themePackages`), `.grub` (`boot.loader.grub.theme`;
+`.override { grubResolution = "1920x1080"; }`) and `.sddm` (both
+`environment.systemPackages` and `services.displayManager.sddm.extraPackages`).
+
+A splash wants a quiet boot, and GRUB its video mode, which are yours to set:
+
+```nix
+{ config, ... }:
+{
   # quiet boot so the splash isn't drawn over by kernel text
   boot.initrd.systemd.enable = true;   # graphical LUKS prompt in initrd
   boot.initrd.verbose = false;
@@ -180,30 +190,25 @@ in
   # then the splash on the real driver; skip plymouth.use-simpledrm then):
   # boot.initrd.kernelModules = [ "xe" ];
 
-  # GRUB half (if you're on systemd-boot today, turn that off first)
+  # GRUB (if you're on systemd-boot today, turn that off first)
   boot.loader.systemd-boot.enable = false;
   boot.loader.grub = {
     enable = true;
     efiSupport = true;
     device = "nodev";
-    theme = grubTheme;
-    gfxmodeEfi = "2880x1800,auto";
-    gfxpayloadEfi = "keep";        # keep the mode into the kernel: no flash before Plymouth
+    gfxmodeEfi = "2880x1800,auto";   # the theme's resolution
+    gfxpayloadEfi = "keep";          # keep the mode into the kernel: no flash before Plymouth
     # the console's background too, so booting an entry shows the cold screen
     # rather than an empty black box
-    splashImage = "${grubTheme}/background.png";
+    splashImage = "${config.boot.loader.grub.theme}/background.png";
   };
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 5;
 
-  # SDDM half (Qt 6 theme, so use the Qt 6 greeter)
   services.displayManager.sddm = {
     enable = true;
-    package = pkgs.kdePackages.sddm;
     wayland.enable = true;
-    theme = "criticality";
   };
-  environment.systemPackages = [ (pkgs.callPackage ./criticality-boot/sddm { }) ];
 }
 ```
 
@@ -266,14 +271,15 @@ To add a resolution, add it to `grubResolutions` in `qml/Render.qml`.
 ```
 qml/Render.qml          offscreen render driver (job list lives here)
 qml/scenes/*.qml        one Canvas per asset
-qml/fonts/              JetBrains Mono (OFL), loaded with FontLoader
+qml/fonts/              Hack (MIT + Bitstream Vera licence), loaded with FontLoader
 theme/criticality/      the installable Plymouth theme
-default.nix             package for boot.plymouth.themePackages
 grub/make-theme.py      writes theme.txt + PF2 fonts for one resolution
 grub/themes/            ready-made GRUB themes (2880x1800, 2560x1600, 1920x1200, 1920x1080)
-grub/default.nix        package for boot.loader.grub.theme
 sddm/criticality/       the SDDM theme (Main.qml + components/ + assets/)
-sddm/default.nix        package for environment.systemPackages
 sddm/input/             Criticality.Input: touchpad swipes, lock-key LEDs
+../nix/package.nix      the package (as for nixpkgs: the GitHub release)
+../nix/local.nix        the same, built from this checkout
+../nix/module.nix       the NixOS module (criticality-boot.*)
+../flake.nix            packages.default, overlays.default, nixosModules.default
 render.sh               re-render the PNGs and rebuild the GRUB themes
 ```

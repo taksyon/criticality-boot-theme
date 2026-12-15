@@ -43,7 +43,7 @@ Item {
             Text {
                 text: clock.use24 ? "" : Qt.formatTime(clock.now, "AP")
                 color: P.amber
-                font { family: "JetBrains Mono"; pixelSize: 14 * clock.u; weight: Font.Bold }
+                font { family: "Hack"; pixelSize: 14 * clock.u; weight: Font.Bold }
             }
             Row {
                 spacing: 4 * clock.u
@@ -57,6 +57,6 @@ Item {
         anchors { horizontalCenter: parent.horizontalCenter; top: row.bottom; topMargin: 14 * clock.u }
         text: Qt.formatDate(clock.now, "ddd  dd  MMM  yyyy").toUpperCase()
         color: P.subtext0
-        font { family: "JetBrains Mono"; pixelSize: 16 * clock.u; letterSpacing: 6 * clock.u }
+        font { family: "Hack"; pixelSize: 16 * clock.u; letterSpacing: 6 * clock.u }
     }
 }

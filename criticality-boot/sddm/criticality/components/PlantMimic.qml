@@ -39,19 +39,19 @@ Item {
         Text {
             text: parent.label
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 11 * mimic.u; letterSpacing: 2 * mimic.u }
+            font { family: "Hack"; pixelSize: 11 * mimic.u; letterSpacing: 2 * mimic.u }
             anchors.baseline: val.baseline
         }
         Text {
             id: val
             text: parent.value
             color: parent.accent
-            font { family: "JetBrains Mono"; pixelSize: 15 * mimic.u; weight: Font.Bold }
+            font { family: "Hack"; pixelSize: 15 * mimic.u; weight: Font.Bold }
         }
         Text {
             text: parent.unit
             color: P.subtext0
-            font { family: "JetBrains Mono"; pixelSize: 11 * mimic.u }
+            font { family: "Hack"; pixelSize: 11 * mimic.u }
             anchors.baseline: val.baseline
         }
     }

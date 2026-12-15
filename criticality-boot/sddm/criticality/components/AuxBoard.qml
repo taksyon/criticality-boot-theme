@@ -48,13 +48,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "TURBINE HALL  //  " + aux.unitName
             color: P.text
-            font { family: "JetBrains Mono"; pixelSize: 16 * aux.u; weight: Font.Medium; letterSpacing: 5 * aux.u }
+            font { family: "Hack"; pixelSize: 16 * aux.u; weight: Font.Medium; letterSpacing: 5 * aux.u }
         }
         Text {
             anchors.centerIn: parent
             text: (aux.hostName || "").toUpperCase() + "  ·  AUX BOARD"
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 14 * aux.u; letterSpacing: 6 * aux.u }
+            font { family: "Hack"; pixelSize: 14 * aux.u; letterSpacing: 6 * aux.u }
         }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
@@ -72,7 +72,7 @@ Item {
             Text {
                 text: "GRID SYNCHRONISED"
                 color: P.amber
-                font { family: "JetBrains Mono"; pixelSize: 15 * aux.u; weight: Font.Bold; letterSpacing: 5 * aux.u }
+                font { family: "Hack"; pixelSize: 15 * aux.u; weight: Font.Bold; letterSpacing: 5 * aux.u }
             }
         }
     }
@@ -129,7 +129,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: "SYNCHROSCOPE"
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
+            font { family: "Hack"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
         }
 
         Column {
@@ -139,7 +139,7 @@ Item {
             Text {
                 text: "GROSS OUTPUT  ·  MWe"
                 color: P.overlay0
-                font { family: "JetBrains Mono"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
+                font { family: "Hack"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
             }
             Row {
                 spacing: 6 * aux.u
@@ -153,7 +153,7 @@ Item {
             Text {
                 text: "FREQUENCY  ·  Hz"
                 color: P.overlay0
-                font { family: "JetBrains Mono"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
+                font { family: "Hack"; pixelSize: 11 * aux.u; letterSpacing: 2 * aux.u }
             }
             Row {
                 spacing: 5 * aux.u
@@ -172,7 +172,7 @@ Item {
             x: 270 * aux.u; y: 290 * aux.u
             text: "22 kV  ·  PF 0.98  ·  " + Math.round(aux.power * 2.1) + " MVAR"
             color: P.subtext0
-            font { family: "JetBrains Mono"; pixelSize: 11 * aux.u; letterSpacing: 1 * aux.u }
+            font { family: "Hack"; pixelSize: 11 * aux.u; letterSpacing: 1 * aux.u }
         }
     }
 
@@ -207,7 +207,7 @@ Item {
                   + (aux.consoleNote ? "  ·  " + aux.consoleNote : "")
                   + (aux.consoleSide > 0 ? "  ►" : "")
             color: P.red
-            font { family: "JetBrains Mono"; pixelSize: 13 * aux.u; weight: Font.Bold; letterSpacing: 3 * aux.u }
+            font { family: "Hack"; pixelSize: 13 * aux.u; weight: Font.Bold; letterSpacing: 3 * aux.u }
             SequentialAnimation on opacity {
                 loops: Animation.Infinite; running: aux.running
                 NumberAnimation { to: 0.45; duration: 1100; easing.type: Easing.InOutSine }

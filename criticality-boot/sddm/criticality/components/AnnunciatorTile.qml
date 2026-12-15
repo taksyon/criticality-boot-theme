@@ -37,7 +37,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         color: tile.lit ? Qt.lighter(tile.lamp, 1.25) : P.surface2
-        font { family: "JetBrains Mono"; pixelSize: 12 * tile.u; weight: Font.Bold; letterSpacing: 1.5 * tile.u }
+        font { family: "Hack"; pixelSize: 12 * tile.u; weight: Font.Bold; letterSpacing: 1.5 * tile.u }
         lineHeight: 1.1
     }
     MouseArea {

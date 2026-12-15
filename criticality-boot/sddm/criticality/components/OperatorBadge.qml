@@ -25,7 +25,7 @@ Item {
             visible: img.status !== Image.Ready
             text: (badge.realName || badge.name || "?").charAt(0).toUpperCase()
             color: P.red
-            font { family: "JetBrains Mono"; pixelSize: 60 * badge.u; weight: Font.ExtraBold }
+            font { family: "Hack"; pixelSize: 60 * badge.u; weight: Font.ExtraBold }
         }
         Image {
             id: img
@@ -72,19 +72,19 @@ Item {
         Text {
             text: "OPERATOR  " + (badge.index + 1) + " / " + badge.count
             color: P.overlay0
-            font { family: "JetBrains Mono"; pixelSize: 12 * badge.u; letterSpacing: 3 * badge.u }
+            font { family: "Hack"; pixelSize: 12 * badge.u; letterSpacing: 3 * badge.u }
         }
         Text {
             width: parent.width
             elide: Text.ElideRight
             text: (badge.realName || badge.name).toUpperCase()
             color: P.bright
-            font { family: "JetBrains Mono"; pixelSize: 28 * badge.u; weight: Font.Bold; letterSpacing: 2 * badge.u }
+            font { family: "Hack"; pixelSize: 28 * badge.u; weight: Font.Bold; letterSpacing: 2 * badge.u }
         }
         Text {
             text: "ID  " + badge.name
             color: P.teal
-            font { family: "JetBrains Mono"; pixelSize: 15 * badge.u; letterSpacing: 2 * badge.u }
+            font { family: "Hack"; pixelSize: 15 * badge.u; letterSpacing: 2 * badge.u }
         }
     }
 

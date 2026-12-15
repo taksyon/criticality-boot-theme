@@ -84,18 +84,18 @@ Item {
         anchors { horizontalCenter: parent.horizontalCenter; top: dial.bottom; topMargin: -22 * g.u }
         text: g.shown.toFixed(g.decimals)
         color: g.shown > g.warn ? P.amber : P.bright
-        font { family: "JetBrains Mono"; pixelSize: 22 * g.u; weight: Font.Bold }
+        font { family: "Hack"; pixelSize: 22 * g.u; weight: Font.Bold }
         Text {
             anchors { left: parent.right; leftMargin: 4 * g.u; baseline: parent.baseline }
             text: g.unit
             color: P.subtext0
-            font { family: "JetBrains Mono"; pixelSize: 12 * g.u }
+            font { family: "Hack"; pixelSize: 12 * g.u }
         }
     }
     Text {
         anchors { horizontalCenter: parent.horizontalCenter; top: readout.bottom; topMargin: 4 * g.u }
         text: g.label
         color: P.overlay0
-        font { family: "JetBrains Mono"; pixelSize: 11 * g.u; letterSpacing: 2 * g.u }
+        font { family: "Hack"; pixelSize: 11 * g.u; letterSpacing: 2 * g.u }
     }
 }

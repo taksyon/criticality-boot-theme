@@ -14,7 +14,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: t.text + "          " + t.text
         color: P.overlay0
-        font { family: "JetBrains Mono"; pixelSize: 13 * t.u; letterSpacing: 3 * t.u }
+        font { family: "Hack"; pixelSize: 13 * t.u; letterSpacing: 3 * t.u }
         textFormat: Text.StyledText
         NumberAnimation on x {
             id: scroll

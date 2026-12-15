@@ -31,18 +31,17 @@ BAR_L, BAR_R = CX - BAR_W / 2, CX + BAR_W / 2
 BAR_Y = CY + px(514)
 M = px(60)
 
-# ---- fonts: grub-mkfont names them "<family> <style> <size>"; JetBrains Mono
-# Medium reports its style as Regular, so they load as "Criticality Regular N"
-# and "Criticality Bold N".
+# ---- fonts: grub-mkfont names them "<family> <style> <size>", so Hack's
+# Regular and Bold load as "Criticality Regular N" and "Criticality Bold N".
 sizes = {"item": px(30), "count": px(32), "term": px(26)}
-fonts = [("Medium", sizes["item"]), ("Bold", sizes["item"]), ("Bold", sizes["count"]), ("Medium", sizes["term"])]
+fonts = [("Regular", sizes["item"]), ("Bold", sizes["item"]), ("Bold", sizes["count"]), ("Regular", sizes["term"])]
 
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out)
 for weight, size in dict.fromkeys(fonts):
     subprocess.run(["grub-mkfont", "-s", str(size), "-n", "Criticality",
                     "-o", os.path.join(out, f"criticality-{weight.lower()}-{size}.pf2"),
-                    os.path.join(ROOT, "qml", "fonts", f"JetBrainsMono-{weight}.ttf")],
+                    os.path.join(ROOT, "qml", "fonts", f"Hack-{weight}.ttf")],
                    check=True, stderr=subprocess.DEVNULL)
 
 shutil.copy(bg, os.path.join(out, "background.png"))

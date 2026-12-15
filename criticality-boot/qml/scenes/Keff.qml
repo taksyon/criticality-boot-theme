@@ -9,9 +9,9 @@ Canvas {
         ctx.reset();
         ctx.fillStyle = P.subtext0;
         ctx.textAlign = "left";
-        ctx.font = "italic 500 46px 'JetBrains Mono'";
+        ctx.font = "italic 500 46px 'Hack'";
         ctx.fillText("k", 6, 50);
-        ctx.font = "500 24px 'JetBrains Mono'";
+        ctx.font = "24px 'Hack'";
         ctx.fillText("eff", 38, 62);
     }
 }

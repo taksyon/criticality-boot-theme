@@ -45,7 +45,7 @@ Item {
             }
 
             ctx.fillStyle = P.overlay0;
-            ctx.font = "bold " + Math.round(11 * u) + "px 'JetBrains Mono'";
+            ctx.font = "bold " + Math.round(11 * u) + "px 'Hack'";
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText("SLOW", cx - r * 0.5, cy + r * 0.42);
             ctx.fillText("FAST", cx + r * 0.5, cy + r * 0.42);

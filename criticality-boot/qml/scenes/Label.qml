@@ -18,7 +18,7 @@ Canvas {
         var ctx = getContext("2d");
         ctx.reset();
         var hex = "#" + color.toString().substr(-6);
-        ctx.font = "500 " + px + "px 'JetBrains Mono'";
+        ctx.font = "500 " + px + "px 'Hack'";
         var x = align === "left" ? 4 : (align === "right" ? width - 4 : width / 2);
         var y = Math.round(height * 0.5 + px * 0.36);
         if (glow > 0) {

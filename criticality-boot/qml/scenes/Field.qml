@@ -16,7 +16,7 @@ Canvas {
         ctx.beginPath(); ctx.rect(10, 10, 6, 80);
         D.glowFill(ctx, P.amber, D.rgba(P.amber, 0.8), 12);
 
-        ctx.font = "500 20px 'JetBrains Mono'";
+        ctx.font = "20px 'Hack'";
         ctx.fillStyle = P.overlay0;
         D.spacedText(ctx, "PASSKEY", 40, 58, 5, "left");
         ctx.fillStyle = P.surface2;

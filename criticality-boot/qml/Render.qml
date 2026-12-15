@@ -26,10 +26,10 @@ Window {
         return (i >= 0 && i + 1 < a.length) ? a[i + 1] : "";
     }
 
-    FontLoader { source: "fonts/JetBrainsMono-Medium.ttf" }
-    FontLoader { source: "fonts/JetBrainsMono-MediumItalic.ttf" }
-    FontLoader { source: "fonts/JetBrainsMono-Bold.ttf" }
-    FontLoader { source: "fonts/JetBrainsMono-ExtraBold.ttf" }
+    FontLoader { source: "fonts/Hack-Regular.ttf" }
+    FontLoader { source: "fonts/Hack-Italic.ttf" }
+    FontLoader { source: "fonts/Hack-Bold.ttf" }
+    FontLoader { source: "fonts/Hack-BoldItalic.ttf" }
 
     function digitJobs(prefix, color, glow) {
         var out = [], chars = ["0","1","2","3","4","5","6","7","8","9","."];
