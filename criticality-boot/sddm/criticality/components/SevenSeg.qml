@@ -33,14 +33,12 @@ Canvas {
         var L = m + t / 2, R = w - m - t / 2 - skew * (B - T);
 
         function hseg(x0, x1, y) {
-            ctx.beginPath();
             ctx.moveTo(x0 + g, y); ctx.lineTo(x0 + g + t / 2, y - t / 2);
             ctx.lineTo(x1 - g - t / 2, y - t / 2); ctx.lineTo(x1 - g, y);
             ctx.lineTo(x1 - g - t / 2, y + t / 2); ctx.lineTo(x0 + g + t / 2, y + t / 2);
             ctx.closePath();
         }
         function vseg(x, y0, y1) {
-            ctx.beginPath();
             ctx.moveTo(x, y0 + g); ctx.lineTo(x + t / 2, y0 + g + t / 2);
             ctx.lineTo(x + t / 2, y1 - g - t / 2); ctx.lineTo(x, y1 - g);
             ctx.lineTo(x - t / 2, y1 - g - t / 2); ctx.lineTo(x - t / 2, y0 + g + t / 2);
@@ -51,23 +49,28 @@ Canvas {
             f: function () { vseg(L, T, M); }, b: function () { vseg(R, T, M); },
             e: function () { vseg(L, M, B); }, c: function () { vseg(R, M, B); }
         };
+        // segments go into two paths, unlit and lit, each filled once: the
+        // glow is one blur pass a digit (Canvas blurs a whole canvas-sized
+        // image per pass, and a pass per segment was most of a repaint)
         var on = d.map[d.ch] !== undefined ? d.map[d.ch] : "";
         var keys = "abcdefg";
-        for (var i = 0; i < 7; i++) {
-            var k = keys[i];
-            segs[k]();
-            if (on.indexOf(k) >= 0) {
-                ctx.save();
-                ctx.shadowColor = d.lit; ctx.shadowBlur = 14 * d.u;
-                ctx.fillStyle = d.lit.toString();
-                ctx.fill();
-                ctx.restore();
-                ctx.fillStyle = d.lit.toString();
-                ctx.fill();
-            } else {
-                ctx.fillStyle = d.unlit.toString();
-                ctx.fill();
-            }
+        function pathOf(lit) {
+            ctx.beginPath();
+            for (var i = 0; i < 7; i++)
+                if ((on.indexOf(keys[i]) >= 0) === lit) segs[keys[i]]();
         }
+        pathOf(false);
+        ctx.fillStyle = d.unlit.toString();
+        ctx.fill();
+        if (on.length === 0) return;
+        pathOf(true);
+        ctx.save();
+        ctx.shadowColor = d.lit; ctx.shadowBlur = 14 * d.u;
+        ctx.fillStyle = d.lit.toString();
+        ctx.fill();
+        ctx.restore();
+        // restore() brought back the unlit fill colour too
+        ctx.fillStyle = d.lit.toString();
+        ctx.fill();
     }
 }

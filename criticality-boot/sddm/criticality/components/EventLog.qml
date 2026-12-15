@@ -4,11 +4,14 @@ import "../Pal.js" as P
 // Sequence-of-events recorder: timestamped lines, newest at the bottom.
 // `add(source, text, level)` appends one; level is "info", "ok", "warn"
 // or "alarm". Routine plant chatter fills in while nothing else happens.
+// Under the newest line a prompt waits, its cursor blinking with `t` (the
+// board's time, ms).
 Item {
     id: log
     property real u: 1
     property bool running: true
-    property int capacity: 12
+    property int capacity: 11
+    property real t: 0
     clip: true
 
     ListModel { id: lines }
@@ -67,6 +70,20 @@ Item {
                     color: model.level === "info" ? P.subtext0 : log.colorOf(model.level)
                     font { family: "Hack"; pixelSize: 12 * log.u; letterSpacing: 1 * log.u }
                 }
+            }
+        }
+        Row {
+            spacing: 14 * log.u
+            Text {
+                text: "SOE>"
+                color: P.overlay0
+                font { family: "Hack"; pixelSize: 12 * log.u; weight: Font.Bold }
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 8 * log.u; height: 14 * log.u
+                color: P.teal
+                visible: Math.floor(log.t / 500) % 2 === 0
             }
         }
     }

@@ -6,6 +6,13 @@ import "../Pal.js" as P
 // sequence-of-events recorder. Nothing here takes input; it listens to the
 // same `sddm` signals as the console, so login attempts show up in its log.
 // Laid out on the same 1920×1200 board as Main.qml, scaled by `u`.
+//
+// The board refreshes like a plant computer's display: every `refreshMs`
+// (theme.conf plantRefreshHz) one tick steps everything that moves (flow,
+// pumps, rotor, lamps, the log's cursor, the status line) and nothing
+// animates in between, so the screen redraws at that rate and is otherwise
+// still. Motion is a function of `t`, the time those ticks add up to, so the
+// rate sets how smooth it looks, not how fast anything goes.
 Item {
     id: aux
     property real u: 1
@@ -21,6 +28,16 @@ Item {
 
     width: 1920 * u
     height: 1200 * u
+
+    // the refresh
+    property int refreshMs: 100
+    property int tick: 0
+    readonly property real t: tick * refreshMs  // ms of plant time
+    function pad(n, w) { return ("0000" + n).slice(-w); }
+    Timer {
+        interval: aux.refreshMs; repeat: true; running: aux.running
+        onTriggered: aux.tick++
+    }
 
     // generator on the grid: frequency wanders by a few mHz, the
     // synchroscope pointer with it
@@ -63,11 +80,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12 * aux.u; height: width; radius: width / 2
                 color: P.amber
-                SequentialAnimation on opacity {
-                    loops: Animation.Infinite; running: aux.running
-                    NumberAnimation { to: 0.25; duration: 900; easing.type: Easing.InOutSine }
-                    NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
-                }
+                opacity: Math.floor(aux.t / 900) % 2 ? 0.25 : 1
             }
             Text {
                 text: "GRID SYNCHRONISED"
@@ -83,13 +96,16 @@ Item {
         width: 1824 * aux.u; height: 600 * aux.u
         u: aux.u
         title: "PLANT OVERVIEW"
-        tag: "PRIMARY  ·  SECONDARY  ·  GRID"
+        tag: "PRIMARY  ·  SECONDARY  ·  GRID  ·  SCAN " + aux.pad(aux.tick % 10000, 4)
+             + "  ·  " + Math.round(1000 / aux.refreshMs) + " Hz"
         accent: P.teal
 
         PlantMimic {
             anchors.fill: parent
             u: aux.u
             running: aux.running
+            tick: aux.tick
+            tickMs: aux.refreshMs
             power: aux.power
             outletTemp: aux.outletTemp
             pressure: aux.pressure
@@ -190,6 +206,7 @@ Item {
             anchors { fill: parent; leftMargin: 24 * aux.u; rightMargin: 20 * aux.u; topMargin: 16 * aux.u; bottomMargin: 30 * aux.u }
             u: aux.u
             running: aux.running
+            t: aux.t
         }
     }
 
@@ -208,14 +225,17 @@ Item {
                   + (aux.consoleSide > 0 ? "  ►" : "")
             color: P.red
             font { family: "Hack"; pixelSize: 13 * aux.u; weight: Font.Bold; letterSpacing: 3 * aux.u }
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite; running: aux.running
-                NumberAnimation { to: 0.45; duration: 1100; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1; duration: 1100; easing.type: Easing.InOutSine }
-            }
+            opacity: Math.floor(aux.t / 550) % 4 === 3 ? 0.45 : 1
         }
-        Ticker {
-            u: aux.u
+        // status line: two items at a time, a new pair every 4 s
+        Text {
+            readonly property var items: [
+                "TURBINE › 3600 RPM", "MAIN BREAKER › CLOSED",
+                "CONDENSER › VACUUM NORMAL", "FEEDWATER › 3 PUMPS RUNNING",
+                "ROD CONTROL › AUTO", "SWITCHYARD › 345 kV"
+            ]
+            readonly property int pages: Math.ceil(items.length / 2)
+            readonly property int pageNo: Math.floor(aux.t / 4000) % pages
             anchors {
                 left: aux.consoleSide > 0 ? parent.left : pointer.right
                 right: aux.consoleSide > 0 ? pointer.left : parent.right
@@ -223,9 +243,12 @@ Item {
                 rightMargin: aux.consoleSide > 0 ? 40 * aux.u : 0
                 verticalCenter: parent.verticalCenter
             }
-            text: "TURBINE › 3600 RPM   ·   MAIN BREAKER › CLOSED   ·   "
-                  + "CONDENSER › VACUUM NORMAL   ·   FEEDWATER › 3 PUMPS RUNNING   ·   "
-                  + "ROD CONTROL › AUTO   ·   SWITCHYARD › 345 kV   ·   "
+            horizontalAlignment: aux.consoleSide > 0 ? Text.AlignLeft : Text.AlignRight
+            elide: Text.ElideRight
+            text: "[" + (pageNo + 1) + "/" + pages + "]   "
+                  + items.slice(pageNo * 2, pageNo * 2 + 2).join("   ·   ")
+            color: P.overlay0
+            font { family: "Hack"; pixelSize: 13 * aux.u; letterSpacing: 3 * aux.u }
         }
     }
 

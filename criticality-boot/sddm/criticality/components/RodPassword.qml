@@ -8,6 +8,7 @@ Item {
     property alias text: input.text
     property bool fault: false
     property bool disabled: false
+    property bool live: true            // on screen: the slot blinks
     readonly property int maxRods: 22
     signal accepted()
 
@@ -77,10 +78,13 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: "transparent"
                 border.color: P.amber; border.width: Math.max(1, field.u)
-                SequentialAnimation on opacity {
-                    loops: Animation.Infinite
-                    NumberAnimation { to: 0.15; duration: 500 }
-                    NumberAnimation { to: 1; duration: 500 }
+                // a plain on/off blink: a fade would redraw the screen every frame
+                property bool blinkOn: true
+                opacity: blinkOn ? 1 : 0.15
+                Timer {
+                    interval: 530; repeat: true
+                    running: field.live && parent.visible
+                    onTriggered: parent.blinkOn = !parent.blinkOn
                 }
             }
         }

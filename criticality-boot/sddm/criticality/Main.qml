@@ -28,6 +28,8 @@ Rectangle {
     // output that gets the operator console, e.g. DP-3; the rest get the
     // aux board. Unset (or not connected): SDDM's primary screen.
     readonly property string primaryOutput: cfg("primaryOutput", "")
+    // how often the plant overview redraws (it moves in steps, not frames)
+    readonly property real plantRefreshHz: Math.max(1, Math.min(30, Number(cfg("plantRefreshHz", "10")) || 10))
 
     // ---- which board this screen shows
     // SDDM sets primaryScreen per window, from Qt's primary screen, which
@@ -171,8 +173,22 @@ Rectangle {
     property real outletTemp: 324
     property real pressure: 15.51
     property real flux: 1.0
+    // what's on screen right now: the console board (its animations stop
+    // while it's paged away or on another screen)
+    readonly property bool consoleLive: isPrimary && page < 0.999
+
+    // the console's clock: everything that moves on the board (the core, the
+    // gauges easing, the status lamp, the ticker) steps on it, 12.5 times a
+    // second, the core's own frame rate. Nothing else animates while the
+    // board idles, so the screen redraws at this rate, not the display's.
+    property int beat: 0
     Timer {
-        interval: 700; repeat: true; running: true
+        interval: 80; repeat: true; running: root.consoleLive
+        onTriggered: root.beat++
+    }
+
+    Timer {
+        interval: 2000; repeat: true; running: true
         onTriggered: {
             root.power += (100 - root.power) * 0.25 + (Math.random() - 0.5) * 0.9;
             root.outletTemp += (324 - root.outletTemp) * 0.2 + (Math.random() - 0.5) * 2.2;
@@ -180,7 +196,7 @@ Rectangle {
         }
     }
     Timer {
-        interval: 110; repeat: true; running: true
+        interval: 250; repeat: true; running: root.consoleLive
         onTriggered: {
             var spike = Math.random() < 0.02 ? (Math.random() - 0.5) * 0.08 : 0;
             root.flux += (1 - root.flux) * 0.15 + (Math.random() - 0.5) * 0.008 + spike;
@@ -193,24 +209,27 @@ Rectangle {
     FontLoader { source: "assets/fonts/Hack-Italic.ttf" }
     FontLoader { source: "assets/fonts/Hack-BoldItalic.ttf" }
 
-    // ---- background: Plymouth's gradient plus a faint drafting grid
-    Rectangle {
+    // ---- background: black, with a barely-there drafting grid. Plain 1 px
+    // rectangles (one batch on the GPU), not a screen-sized Canvas texture.
+    Item {
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: "#000000" }
-            GradientStop { position: 1; color: "#070707" }
+        readonly property real step: 48 * root.u
+        readonly property color line: Qt.rgba(48 / 255, 54 / 255, 61 / 255, 0.08)
+        Repeater {
+            model: Math.ceil(parent.width / parent.step)
+            Rectangle {
+                x: Math.round((parent.width % parent.step) / 2 + index * parent.step)
+                width: 1; height: parent.height
+                color: parent.line
+            }
         }
-    }
-    Canvas {
-        anchors.fill: parent
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d"); ctx.reset();
-            var step = 48 * root.u;
-            ctx.strokeStyle = "rgba(48,54,61,0.18)"; ctx.lineWidth = 1;
-            for (var x = (width % step) / 2; x < width; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
-            for (var y = (height % step) / 2; y < height; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+        Repeater {
+            model: Math.ceil(parent.height / parent.step)
+            Rectangle {
+                y: Math.round((parent.height % parent.step) / 2 + index * parent.step)
+                width: parent.width; height: 1
+                color: parent.line
+            }
         }
     }
 
@@ -224,6 +243,7 @@ Rectangle {
         sourceComponent: AuxBoard {
             u: root.u
             running: !root.isPrimary || root.page > 0.001
+            refreshMs: Math.round(1000 / root.plantRefreshHz)
             unitName: root.unitName
             hostName: sddm.hostName || ""
             consoleOutput: root.isPrimary ? "" : (root.consoleScreen ? root.primaryOutput : "")
@@ -269,11 +289,8 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12 * board.u; height: width; radius: width / 2
                     color: P.teal
-                    SequentialAnimation on opacity {
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 0.25; duration: 900; easing.type: Easing.InOutSine }
-                        NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
-                    }
+                    // 1 .. 0.25 and back over 1.8 s
+                    opacity: 0.625 + 0.375 * Math.cos(2 * Math.PI * root.beat * 80 / 1800)
                 }
                 Text {
                     text: "REACTOR AT POWER"
@@ -297,6 +314,7 @@ Rectangle {
                 u: board.u
                 x: parent.width / 2 - width / 2; y: 16 * board.u
                 width: 470 * board.u; height: 470 * board.u
+                tick: root.beat
                 boost: root.onShift ? 0.6 : 0
                 Behavior on boost { NumberAnimation { duration: 600 } }
             }
@@ -329,9 +347,9 @@ Rectangle {
             Row {
                 x: (parent.width - width) / 2; y: 584 * board.u
                 spacing: 16 * board.u
-                ArcGauge { u: board.u; value: root.power;      min: 0;   max: 120; warn: 105; label: "THERMAL POWER"; unit: "%";   decimals: 1; color: P.teal }
-                ArcGauge { u: board.u; value: root.outletTemp; min: 250; max: 360; warn: 340; label: "CORE OUTLET";   unit: "°C";  decimals: 0; color: P.teal }
-                ArcGauge { u: board.u; value: root.pressure;   min: 13;  max: 17.5; warn: 16.5; label: "PRIMARY PRESS"; unit: "MPa"; decimals: 2; color: P.teal }
+                ArcGauge { u: board.u; beat: root.beat; value: root.power;      min: 0;   max: 120; warn: 105; label: "THERMAL POWER"; unit: "%";   decimals: 1; color: P.teal }
+                ArcGauge { u: board.u; beat: root.beat; value: root.outletTemp; min: 250; max: 360; warn: 340; label: "CORE OUTLET";   unit: "°C";  decimals: 0; color: P.teal }
+                ArcGauge { u: board.u; beat: root.beat; value: root.pressure;   min: 13;  max: 17.5; warn: 16.5; label: "PRIMARY PRESS"; unit: "MPa"; decimals: 2; color: P.teal }
             }
 
             StripChart {
@@ -339,6 +357,7 @@ Rectangle {
                 u: board.u
                 x: 30 * board.u; y: 790 * board.u
                 width: parent.width - 60 * board.u; height: 160 * board.u
+                capacity: 64            // 16 s at 4 samples a second
                 label: "NEUTRON FLUX  ·  NORMALISED  ·  16 s"
                 lo: 0.94; hi: 1.06
             }
@@ -357,6 +376,7 @@ Rectangle {
             ShiftClock {
                 u: board.u
                 use24: root.clock24
+                running: root.consoleLive
                 x: (parent.width - width) / 2; y: 34 * board.u
                 width: implicitWidth; height: implicitHeight
             }
@@ -379,6 +399,7 @@ Rectangle {
             RodPassword {
                 id: pw
                 u: board.u
+                live: root.consoleLive
                 x: 30 * board.u; y: 428 * board.u
                 width: parent.width - 60 * board.u
                 fault: root.authFault && text.length === 0
@@ -584,6 +605,7 @@ Rectangle {
             }
             Ticker {
                 u: board.u
+                running: root.consoleLive
                 anchors { left: hints.right; leftMargin: 40 * board.u; right: kbd.left; rightMargin: 30 * board.u; verticalCenter: parent.verticalCenter }
                 text: "PLYMOUTH › CRITICALITY ACHIEVED   ·   PRIMARY LOOP A › FLOW NOMINAL   ·   "
                       + "UNIT › " + (sddm.hostName || "").toUpperCase() + "   ·   "

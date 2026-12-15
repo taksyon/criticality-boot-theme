@@ -67,8 +67,16 @@ absolute pixel positions, so pick the one that matches your GRUB video mode.
 ## SDDM: the control room
 
 `sddm/criticality/` is a Qt 6 SDDM theme. SDDM runs QML itself, so here the
-board is live: the same 40 core frames play, the rings spin on the GPU and
-every widget can be used.
+board is live: the same 40 core frames play, the rings turn and every widget
+can be used.
+
+It is built to sit idle cheaply. Nothing animates freely: what moves steps
+on a clock (12.5 Hz on the console, the core's own frame rate; 10 Hz on the
+plant overview, `plantRefreshHz` in theme.conf), so an idle screen redraws
+at that rate rather than the display's. The core's 40 frames are loaded
+once and stay on the GPU; dials and charts are painted once and only their
+needles and traces change; glows are one blur pass per digit or none. The
+board on a screen you've swiped away from stops altogether.
 
 ![sddm](https://raw.githubusercontent.com/taksyon/criticality-boot-theme/main/criticality-boot/docs/sddm.png)
 
@@ -89,24 +97,28 @@ guard, the session knob, lamp test and a successful login.
 | Plant power | **SCRAM** under a flip-up guard | shutdown: lift the guard, then press. The guard drops back after 6 s; Esc closes it |
 | | hold-to-confirm buttons | restart, suspend ("hot standby"), hibernate ("cold standby"), hybrid sleep, each shown only if SDDM says it's available |
 
-The top bar shows your hostname; the bottom bar has key hints, a scrolling
-plant log and a keyboard-layout switch (shown with more than one layout).
+The top bar shows your hostname; the bottom bar has key hints, a plant log
+marquee and a keyboard-layout switch (shown with more than one layout).
 The board is designed at 1920×1200 and scales with the screen (×1.5 on the
 Yoga).
 
 ### More than one screen: the aux board
 
 The operator console goes on one screen; every other screen gets the
-**turbine hall aux board**, which takes no input:
+**turbine hall aux board**, which takes no input. It refreshes like a plant
+computer's display: each scan (counted in the header, 10 a second by
+default) steps the flow, pumps, rotor and lamps, and it holds still in
+between. The rate only changes how smooth it looks, not how fast things go:
 
 | Panel | What it shows |
 |---|---|
 | Plant overview | the live core in its vessel, pressuriser, steam generator and coolant pump; main steam through the HP and LP turbines, the condenser, feedwater and cooling tower; generator, transformer and the line out to the grid. Coolant, steam and power flow through the pipes, with live readouts |
-| Rod position | shutdown banks parked out; control bank D stepping as rod control trims power |
+| Rod position | block columns, one block per 12 steps: shutdown banks parked out; control bank D stepping as rod control trims power |
 | Generator | synchroscope locked at twelve o'clock, 7-segment MWe and grid frequency |
-| Sequence of events | timestamped boot sequence (GRUB, Plymouth, SDDM), plant chatter, and login attempts as they happen |
+| Sequence of events | timestamped boot sequence (GRUB, Plymouth, SDDM), plant chatter, and login attempts as they happen, over a blinking prompt |
 
-The bottom bar points to the console's screen.
+The bottom bar points to the console's screen and pages through the plant
+status, two items every 4 s.
 
 Which screen gets the console: SDDM marks one screen primary, and that's
 Qt's first screen, not necessarily the one in front of you. Set

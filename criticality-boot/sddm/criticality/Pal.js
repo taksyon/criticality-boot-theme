@@ -3,6 +3,7 @@
 
 var black    = "#000000";
 var base     = "#070707";   // surfaceContainerLow
+var plate    = "#030303";   // panel and casing fill: a shade off the black board
 var mantle   = "#0f0f0f";   // surfaceContainer
 var surface0 = "#141414";
 var surface1 = "#21262d";

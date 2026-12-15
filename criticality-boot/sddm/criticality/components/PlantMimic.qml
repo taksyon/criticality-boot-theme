@@ -6,6 +6,12 @@ import "../Pal.js" as P
 // coolant pump), the steam cycle (turbine, condenser, feedwater) and the
 // way out to the grid, with coolant, steam and power flowing through it.
 // Laid out on a 1824×556 board (a Panel body), scaled by `u`.
+//
+// Nothing here animates: every moving part is a function of `t`, the
+// board's time in ms, which only changes on its refresh ticks, so the screen
+// redraws once a tick and holds still in between, like a display scanned by
+// the plant computer. Rates are in ms, so the refresh rate doesn't change
+// them.
 Item {
     id: mimic
     property real u: 1
@@ -14,6 +20,9 @@ Item {
     property real pressure: 15.51  // MPa
     property real freq: 60.0       // Hz
     property bool running: true
+    property int tick: 0
+    property int tickMs: 100
+    readonly property real t: tick * tickMs
 
     readonly property real coldTemp: outletTemp - 33
     readonly property real mwe: power * 11.8
@@ -24,7 +33,7 @@ Item {
 
     // equipment outline: dark fill, engraved edge
     component Casing: Rectangle {
-        color: "#080a0a"
+        color: P.plate
         border.color: P.overlay0
         border.width: Math.max(1, 1.5 * mimic.u)
     }
@@ -56,18 +65,18 @@ Item {
         }
     }
 
-    // pump: a ring with a spinning three-blade impeller
+    // pump: a ring with a turning three-blade impeller
     component Pump: Item {
         id: pump
         property real cx: 0
         property real cy: 0
         property color accent: P.teal
-        property int period: 900
+        property int period: 900        // ms a turn
         x: mimic.s(cx) - width / 2; y: mimic.s(cy) - height / 2
         width: mimic.s(52); height: width
         Rectangle {
             anchors.fill: parent; radius: width / 2
-            color: "#080a0a"
+            color: P.plate
             border.color: pump.accent; border.width: Math.max(1, 2 * mimic.u)
         }
         Item {
@@ -82,7 +91,7 @@ Item {
                     transform: Rotation { origin.x: 2.5 * mimic.u; origin.y: pump.height * 0.34; angle: index * 120 }
                 }
             }
-            RotationAnimator on rotation { from: 0; to: 360; duration: pump.period; loops: Animation.Infinite; running: mimic.running }
+            rotation: (mimic.t / pump.period * 360) % 360
         }
         Rectangle { anchors.centerIn: parent; width: 8 * mimic.u; height: width; radius: width / 2; color: P.bright }
     }
@@ -90,33 +99,33 @@ Item {
     // ---- pipes (drawn first, equipment sits on top) ------------------------
 
     // primary loop: hot leg out of the vessel, cold leg back in
-    Pipe { u: mimic.u; color: P.red;  speed: 1.4; flowing: mimic.running; bore: 10
+    Pipe { u: mimic.u; color: P.red;  speed: 1.4; time: mimic.t; bore: 10
            points: [[310, 200], [540, 200]] }
-    Pipe { u: mimic.u; color: P.teal; speed: 1.4; flowing: mimic.running; bore: 10
+    Pipe { u: mimic.u; color: P.teal; speed: 1.4; time: mimic.t; bore: 10
            points: [[540, 400], [310, 400]] }
     // pressuriser surge line
-    Pipe { u: mimic.u; color: P.red; speed: 0.3; flowing: mimic.running; bore: 5
+    Pipe { u: mimic.u; color: P.red; speed: 0.3; time: mimic.t; bore: 5
            points: [[420, 200], [420, 140]] }
     // main steam to the HP turbine, crossover to the LP
-    Pipe { u: mimic.u; color: P.text; speed: 2.2; flowing: mimic.running; bore: 10
+    Pipe { u: mimic.u; color: P.text; speed: 2.2; time: mimic.t; bore: 10
            points: [[590, 64], [590, 30], [890, 30], [890, 190]] }
-    Pipe { u: mimic.u; color: P.text; speed: 2.2; flowing: mimic.running; bore: 6
+    Pipe { u: mimic.u; color: P.text; speed: 2.2; time: mimic.t; bore: 6
            points: [[940, 176], [940, 118], [1040, 118], [1040, 158]] }
     // LP exhaust into the condenser
-    Pipe { u: mimic.u; color: P.subtext0; speed: 1.6; flowing: mimic.running; bore: 14
+    Pipe { u: mimic.u; color: P.subtext0; speed: 1.6; time: mimic.t; bore: 14
            points: [[1110, 406], [1110, 442]] }
     // feedwater back to the steam generator
-    Pipe { u: mimic.u; color: P.sky; speed: 1.2; flowing: mimic.running; bore: 8
+    Pipe { u: mimic.u; color: P.sky; speed: 1.2; time: mimic.t; bore: 8
            points: [[990, 490], [760, 490], [760, 330], [640, 330]] }
     // circulating water out to the cooling tower and back
-    Pipe { u: mimic.u; color: P.teal; speed: 0.9; flowing: mimic.running; bore: 6
+    Pipe { u: mimic.u; color: P.teal; speed: 0.9; time: mimic.t; bore: 6
            points: [[1230, 462], [1470, 462]] }
-    Pipe { u: mimic.u; color: P.sky; speed: 0.9; flowing: mimic.running; bore: 6
+    Pipe { u: mimic.u; color: P.sky; speed: 0.9; time: mimic.t; bore: 6
            points: [[1470, 500], [1230, 500]] }
     // power: generator, step-up transformer, out to the line
-    Pipe { u: mimic.u; color: P.amber; speed: 3; flowing: mimic.running; bore: 4
+    Pipe { u: mimic.u; color: P.amber; speed: 3; time: mimic.t; bore: 4
            points: [[1440, 250], [1518, 250]] }
-    Pipe { u: mimic.u; color: P.amber; speed: 3; flowing: mimic.running; bore: 4
+    Pipe { u: mimic.u; color: P.amber; speed: 3; time: mimic.t; bore: 4
            points: [[1596, 250], [1680, 250], [1680, 150], [1740, 150]] }
 
     // turbine shaft
@@ -133,7 +142,7 @@ Item {
         clip: true
         Item {
             anchors.centerIn: parent
-            CoreMonitor { u: mimic.u; k: 0.27 * mimic.u; running: mimic.running }
+            CoreMonitor { u: mimic.u; k: 0.27 * mimic.u; tick: mimic.tick; tickMs: mimic.tickMs }
         }
     }
     // pressuriser
@@ -145,11 +154,8 @@ Item {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 5 * mimic.u }
             height: parent.height * 0.45; radius: parent.radius - 5 * mimic.u
             color: Qt.rgba(1, 0.28, 0.3, 0.22)
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite; running: mimic.running
-                NumberAnimation { to: 0.5; duration: 1700; easing.type: Easing.InOutSine }
-                NumberAnimation { to: 1; duration: 1700; easing.type: Easing.InOutSine }
-            }
+            // heaters cycling, 1.7 s on, 1.7 s low
+            opacity: Math.floor(mimic.t / 1700) % 2 ? 0.55 : 1
         }
     }
     // steam generator with its U-tube bundle
@@ -193,7 +199,7 @@ Item {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            fillColor: "#080a0a"; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
+            fillColor: P.plate; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
             joinStyle: ShapePath.MiterJoin
             startX: mimic.s(850); startY: mimic.s(190)
             PathLine { x: mimic.s(960); y: mimic.s(160) }
@@ -202,7 +208,7 @@ Item {
             PathLine { x: mimic.s(850); y: mimic.s(190) }
         }
         ShapePath {
-            fillColor: "#080a0a"; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
+            fillColor: P.plate; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
             joinStyle: ShapePath.MiterJoin
             startX: mimic.s(990); startY: mimic.s(160)
             PathLine { x: mimic.s(1230); y: mimic.s(92) }
@@ -211,7 +217,8 @@ Item {
             PathLine { x: mimic.s(990); y: mimic.s(160) }
         }
     }
-    // blade rows: a light sweeping through them, HP to LP
+    // blade rows: a light stepping through them HP to LP (one row each
+    // 100 ms, then a pause), the row behind it fading
     Repeater {
         model: 9
         Rectangle {
@@ -220,14 +227,8 @@ Item {
             x: mimic.s(bx); y: mimic.s(rowTop)
             width: mimic.s(3); height: mimic.s(2 * (250 - rowTop))
             color: P.text
-            opacity: 0.18
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite; running: mimic.running
-                PauseAnimation { duration: index * 90 }
-                NumberAnimation { to: 0.75; duration: 160 }
-                NumberAnimation { to: 0.18; duration: 420 }
-                PauseAnimation { duration: (8 - index) * 90 + 200 }
-            }
+            readonly property int lit: Math.floor(mimic.t / 100) % 13
+            opacity: index === lit ? 0.75 : index === lit - 1 ? 0.4 : 0.18
         }
     }
     // condenser with its cooling-water tube passes
@@ -245,7 +246,7 @@ Item {
     }
     Pump { cx: 870; cy: 490; accent: P.sky; period: 1100 }
 
-    // generator: stator box, spinning rotor
+    // generator: stator box, turning rotor
     Casing {
         x: mimic.s(1300); y: mimic.s(190); width: mimic.s(140); height: mimic.s(120)
         radius: mimic.s(8)
@@ -258,7 +259,8 @@ Item {
                 anchors.centerIn: parent
                 width: parent.width * 0.8; height: mimic.s(8); radius: height / 2
                 color: P.amber
-                RotationAnimator on rotation { from: 0; to: 360; duration: 500; loops: Animation.Infinite; running: mimic.running }
+                // a turn a second (a two-pole rotor looks the same each half turn)
+                rotation: (mimic.t / 1000 * 360) % 180
             }
             Rectangle { anchors.centerIn: parent; width: mimic.s(14); height: width; radius: width / 2; color: P.bright }
         }
@@ -296,29 +298,23 @@ Item {
             PathMove { x: mimic.s(1710); y: mimic.s(120) } PathLine { x: mimic.s(1770); y: mimic.s(120) }
         }
     }
-    // insulators blinking with the line
+    // insulators: one lit after another along the cross-arm
     Repeater {
         model: 3
         Rectangle {
             x: mimic.s([1700, 1740, 1780][index] - 4); y: mimic.s(150 - 4)
             width: mimic.s(8); height: width; radius: width / 2
             color: P.amber
-            SequentialAnimation on opacity {
-                loops: Animation.Infinite; running: mimic.running
-                PauseAnimation { duration: index * 333 }
-                NumberAnimation { to: 0.2; duration: 500 }
-                NumberAnimation { to: 1; duration: 500 }
-                PauseAnimation { duration: (2 - index) * 333 }
-            }
+            opacity: Math.floor(mimic.t / 333) % 3 === index ? 1 : 0.25
         }
     }
 
-    // cooling tower with a drifting plume
+    // cooling tower with a plume: six puffs 0.7 s apart, 4.2 s each to rise
     Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            fillColor: "#080a0a"; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
+            fillColor: P.plate; strokeColor: P.overlay0; strokeWidth: 1.5 * mimic.u
             startX: mimic.s(1470); startY: mimic.s(520)
             PathQuad { x: mimic.s(1494); y: mimic.s(380); controlX: mimic.s(1512); controlY: mimic.s(440) }
             PathLine { x: mimic.s(1586); y: mimic.s(380) }
@@ -330,18 +326,12 @@ Item {
         model: 6
         Rectangle {
             id: puff
-            property real t: 0
+            readonly property real t: ((mimic.t + index * 700) % 4200) / 4200
             x: mimic.s(1540 + (index % 3 - 1) * 12 - t * 40) - width / 2
             y: mimic.s(372 - t * 64) - height / 2
             width: mimic.s(24 + t * 34); height: width; radius: width / 2
             color: P.subtext0
             opacity: 0.16 * (1 - t)
-            SequentialAnimation on t {
-                loops: Animation.Infinite; running: mimic.running
-                PauseAnimation { duration: index * 700 }
-                NumberAnimation { from: 0; to: 1; duration: 4200; easing.type: Easing.OutSine }
-                PauseAnimation { duration: (5 - index) * 700 }
-            }
         }
     }
 

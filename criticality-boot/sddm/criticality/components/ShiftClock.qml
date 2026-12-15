@@ -7,8 +7,10 @@ Item {
     property real u: 1
     property bool use24: true
     property date now: new Date()
+    property bool running: true
 
-    Timer { interval: 1000; repeat: true; running: true; triggeredOnStart: true; onTriggered: clock.now = new Date() }
+    // to the second; on again it catches up at once
+    Timer { interval: 1000; repeat: true; running: clock.running; triggeredOnStart: true; onTriggered: clock.now = new Date() }
 
     readonly property string hhmm: Qt.formatTime(now, use24 ? "HHmm" : "hhmm")
     readonly property string ss: Qt.formatTime(now, "ss")

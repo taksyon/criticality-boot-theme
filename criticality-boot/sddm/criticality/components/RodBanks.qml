@@ -2,8 +2,9 @@ import QtQuick
 import "../Pal.js" as P
 
 // Rod position indication: four shutdown banks parked fully out, four
-// control banks with D in the core trimming power. Each column fills to
-// its bank's position in steps withdrawn (0 = fully inserted).
+// control banks with D in the core trimming power. Each column is a stack of
+// 19 blocks, 12 steps each, lit up to its bank's position in steps withdrawn
+// (0 = fully inserted); a move lights or darkens whole blocks, no easing.
 Item {
     id: rods
     property real u: 1
@@ -25,6 +26,7 @@ Item {
 
     readonly property real trackTop: 44 * u
     readonly property real trackH: 210 * u
+    readonly property int blocks: 19            // full / 12
 
     // scale
     Repeater {
@@ -56,29 +58,29 @@ Item {
                     font { family: "Hack"; pixelSize: 13 * rods.u; weight: Font.Bold; letterSpacing: 1 * rods.u }
                 }
                 Rectangle {
+                    id: track
+                    readonly property color lamp: parent.lamp
+                    // blocks lit: a part-withdrawn block counts as lit
+                    readonly property int lit: Math.ceil(parent.pos / rods.full * rods.blocks)
                     width: 46 * rods.u; height: rods.trackH
-                    color: "#050505"
+                    color: "#020202"
                     border.color: P.surface1; border.width: Math.max(1, rods.u)
-                    // position bar
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 * rods.u }
-                        height: (parent.height - 8 * rods.u) * parent.parent.pos / rods.full
-                        color: Qt.rgba(parent.parent.lamp.r, parent.parent.lamp.g, parent.parent.lamp.b, 0.22)
-                        border.color: parent.parent.lamp; border.width: Math.max(1, rods.u)
-                        Behavior on height { NumberAnimation { duration: 700; easing.type: Easing.OutCubic } }
-                        // rod tip
-                        Rectangle {
-                            width: parent.width; height: 3 * rods.u
-                            color: parent.parent.parent.lamp
-                        }
-                    }
-                    // graduations
-                    Repeater {
-                        model: 5
-                        Rectangle {
-                            x: 0; y: parent.height * (index + 1) / 6
-                            width: 6 * rods.u; height: Math.max(1, rods.u)
-                            color: P.surface2
+                    Column {
+                        anchors { fill: parent; margins: 4 * rods.u }
+                        spacing: 2 * rods.u
+                        Repeater {
+                            model: rods.blocks
+                            Rectangle {
+                                // top of the column first
+                                readonly property int n: rods.blocks - 1 - index
+                                readonly property bool on: n < track.lit
+                                readonly property bool tip: n === track.lit - 1
+                                width: parent.width
+                                height: (parent.height - (rods.blocks - 1) * parent.spacing) / rods.blocks
+                                color: tip ? track.lamp
+                                     : on ? Qt.rgba(track.lamp.r, track.lamp.g, track.lamp.b, 0.32)
+                                     : "#0b0b0b"
+                            }
                         }
                     }
                 }

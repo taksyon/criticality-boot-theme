@@ -2,7 +2,8 @@ import QtQuick
 import "../Pal.js" as P
 
 // Synchroscope: the pointer shows the phase between generator and grid.
-// Locked on, it hovers at twelve o'clock, nudged by `slip`.
+// Locked on, it hovers at twelve o'clock, nudged by `slip`; the pointer
+// jumps to each new reading (the face is painted once).
 Item {
     id: sync
     property real u: 1
@@ -58,7 +59,6 @@ Item {
     Item {
         anchors.fill: parent
         rotation: sync.slip
-        Behavior on rotation { NumberAnimation { duration: 1200; easing.type: Easing.InOutSine } }
         Rectangle {
             x: parent.width / 2 - width / 2; y: parent.height * 0.1
             width: 4 * sync.u; height: parent.height * 0.4

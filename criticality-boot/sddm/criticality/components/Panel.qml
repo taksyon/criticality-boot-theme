@@ -14,7 +14,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: P.base
+        color: P.plate
         border.color: P.surface1
         border.width: Math.max(1, u)
     }
