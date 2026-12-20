@@ -1,3 +1,4 @@
+// criticality-boot/qml/scenes/Label.qml
 import QtQuick
 import "../Draw.js" as D
 

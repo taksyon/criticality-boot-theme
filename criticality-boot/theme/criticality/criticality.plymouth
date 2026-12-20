@@ -1,3 +1,4 @@
+# criticality-boot/theme/criticality/criticality.plymouth
 [Plymouth Theme]
 Name=Criticality
 Description=Cyber-industrial reactor-startup splash. Frames rendered offline from QML, composed and animated by the script module.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# criticality-boot/grub/make-theme.py
 """Assemble the Criticality GRUB theme for one screen resolution.
 
     python3 grub/make-theme.py 2880x1800 [OUTDIR]

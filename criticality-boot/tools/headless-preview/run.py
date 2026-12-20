@@ -1,3 +1,4 @@
+# criticality-boot/tools/headless-preview/run.py
 # Headless preview: runs the REAL plymouthd (frame-buffer renderer) against a fake
 # framebuffer file via fbshim.so, then grabs frames. Needs root, strace, plymouth.
 #   gcc -shared -fPIC -O2 -o fbshim.so fbshim.c -ldl

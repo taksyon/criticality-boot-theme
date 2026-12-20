@@ -1,3 +1,4 @@
+// criticality-boot/qml/scenes/GrubBackground.qml
 import QtQuick
 
 // GRUB background: the Plymouth screen with the reactor powered down.

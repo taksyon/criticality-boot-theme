@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/components/SwipeInput.qml
 import QtQuick
 import Criticality.Input
 

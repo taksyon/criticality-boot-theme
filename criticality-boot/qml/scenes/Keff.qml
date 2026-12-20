@@ -1,3 +1,4 @@
+// criticality-boot/qml/scenes/Keff.qml
 import QtQuick
 import "../Pal.js" as P
 

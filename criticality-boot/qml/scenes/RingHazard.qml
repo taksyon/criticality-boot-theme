@@ -1,3 +1,4 @@
+// criticality-boot/qml/scenes/RingHazard.qml
 import QtQuick
 import "../Draw.js" as D
 import "../Pal.js" as P

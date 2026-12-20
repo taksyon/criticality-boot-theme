@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/Main.qml
 import QtQuick
 import "components"
 import "Pal.js" as P

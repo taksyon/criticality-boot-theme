@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/components/ArcGauge.qml
 import QtQuick
 import QtQuick.Shapes
 import "../Pal.js" as P

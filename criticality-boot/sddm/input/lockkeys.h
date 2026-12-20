@@ -1,3 +1,4 @@
+// criticality-boot/sddm/input/lockkeys.h
 // SPDX-License-Identifier: MIT
 #pragma once
 

@@ -1,3 +1,4 @@
+# nix/module.nix
 # NixOS module: criticality-boot.enable = true; puts the theme on GRUB,
 # Plymouth and SDDM, each of which can be left out. The quiet-boot settings
 # a splash wants (kernel parameters, initrd) are left to you: see the README.

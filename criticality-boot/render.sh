@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# criticality-boot/render.sh
 # Re-render every PNG from the QML scenes, sync the SDDM theme's copies,
 # then rebuild the GRUB themes.
 #

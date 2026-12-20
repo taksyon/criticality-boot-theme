@@ -1,3 +1,4 @@
+<!-- criticality-boot/sddm/criticality/assets/fonts/LICENSE-Hack.md -->
 The work in the Hack project is Copyright 2018 Source Foundry Authors and licensed under the MIT License
 
 The work in the DejaVu project was committed to the public domain.

@@ -1,3 +1,4 @@
+<!-- criticality-boot/README.md -->
 # Criticality — GRUB + Plymouth + SDDM themes
 
 A cyber-industrial boot sequence in the Criticality palette. GRUB shows the

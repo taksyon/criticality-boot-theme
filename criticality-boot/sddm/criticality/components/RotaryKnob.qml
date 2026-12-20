@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/components/RotaryKnob.qml
 import QtQuick
 import "../Pal.js" as P
 

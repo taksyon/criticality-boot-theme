@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/components/CoreMonitor.qml
 import QtQuick
 
 // The live reactor core: the same 40 QML-rendered frames Plymouth plays,

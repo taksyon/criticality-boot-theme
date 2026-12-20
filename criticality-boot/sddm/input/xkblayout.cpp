@@ -1,3 +1,4 @@
+// criticality-boot/sddm/input/xkblayout.cpp
 // SPDX-License-Identifier: MIT
 #include "xkblayout.h"
 

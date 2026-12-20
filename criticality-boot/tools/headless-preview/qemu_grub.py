@@ -1,3 +1,4 @@
+# criticality-boot/tools/headless-preview/qemu_grub.py
 # Boot an ISO in QEMU+OVMF headless, send keys, take screendumps.
 #   python3 qemu_grub.py ISO OUTDIR W H "wait=20;shot=a;key=down;wait=1;shot=b"
 import os, socket, subprocess, sys, time, shutil

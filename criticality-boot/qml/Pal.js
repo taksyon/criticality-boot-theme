@@ -1,3 +1,4 @@
+// criticality-boot/qml/Pal.js
 .pragma library
 // Criticality palette (from the VS Code theme / Caelestia scheme)
 

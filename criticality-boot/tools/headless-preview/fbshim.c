@@ -1,3 +1,4 @@
+// criticality-boot/tools/headless-preview/fbshim.c
 // LD_PRELOAD shim: makes a plain file look like /dev/fb0 so the real
 // plymouthd frame-buffer renderer can draw into it inside a container.
 // Also answers console (KD*/VT*) ioctls on the fake tty with success.

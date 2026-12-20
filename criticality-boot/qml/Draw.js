@@ -1,3 +1,4 @@
+// criticality-boot/qml/Draw.js
 .pragma library
 // Small drawing helpers shared by the scenes.
 

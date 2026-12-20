@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# criticality-boot/tools/sddm-preview/preview.py
 """Mock SDDM greeter: loads an SDDM theme's Main.qml with the same context
 objects sddm-greeter provides (sddm, userModel, sessionModel, keyboard,
 config, primaryScreen), then runs a scripted sequence of key presses,

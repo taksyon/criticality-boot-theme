@@ -1,3 +1,4 @@
+// criticality-boot/sddm/criticality/components/PlantMimic.qml
 import QtQuick
 import QtQuick.Shapes
 import "../Pal.js" as P

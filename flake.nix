@@ -1,3 +1,4 @@
+# flake.nix
 {
   description = "Criticality: a reactor-startup boot theme for GRUB, Plymouth and SDDM";
 

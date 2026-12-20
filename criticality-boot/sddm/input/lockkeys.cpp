@@ -1,3 +1,4 @@
+// criticality-boot/sddm/input/lockkeys.cpp
 // SPDX-License-Identifier: MIT
 #include "lockkeys.h"
 

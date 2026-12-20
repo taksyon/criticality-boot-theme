@@ -1,3 +1,4 @@
+# criticality-boot/sddm/input/CMakeLists.txt
 # Criticality.Input: touchpad swipes, lock keys and keyboard layout for the
 # SDDM theme (see README).
 # Build against the same Qt 6 as sddm-greeter-qt6, then install into a QML

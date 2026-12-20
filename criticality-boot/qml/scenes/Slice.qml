@@ -1,3 +1,4 @@
+// criticality-boot/qml/scenes/Slice.qml
 import QtQuick
 
 // One piece of a GRUB 9-slice pixmap: a flat fill, optionally with a solid

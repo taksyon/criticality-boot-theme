@@ -1,3 +1,4 @@
+// criticality-boot/sddm/input/xkblayout.h
 // SPDX-License-Identifier: MIT
 #pragma once
 

@@ -1,3 +1,4 @@
+# criticality-boot/sddm/criticality/metadata.desktop
 [SddmGreeterTheme]
 Name=Criticality
 Description=Reactor control room: live core monitor, annunciator panel, guarded SCRAM shutdown. Pairs with the Criticality GRUB and Plymouth themes.
