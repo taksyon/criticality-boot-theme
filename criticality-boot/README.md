@@ -39,7 +39,7 @@ What the script does with the pictures:
 
 | Mode | What you see |
 |---|---|
-| `boot` | k_eff climbs 0.880 → 1.000. Status changes to *CRITICAL · SELF-SUSTAINING CHAIN REACTION* |
+| `boot` | k_eff climbs 0.880 → 1.000 in about 1.5 s (sooner when boot progress is ahead; the climb pauses at a password prompt). Status changes to *CRITICAL · SELF-SUSTAINING CHAIN REACTION*, and boot progress withdraws the remaining rods |
 | `shutdown` / `reboot` | SCRAM: rods drop, core fades, red trefoil appears |
 | `updates` | Amber bar follows the system-update percentage |
 

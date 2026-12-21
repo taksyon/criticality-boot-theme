@@ -280,6 +280,7 @@ fun hide_message_cb(text) {
 
 // ------------------------------------------------------------- animation ----
 tick = 0;
+clock = 0;           // startup clock: ticks outside password prompts
 frame = 0;
 reported = 0;        // progress from Plymouth, 0..1
 shown = 0;           // smoothed value actually drawn
@@ -304,11 +305,14 @@ fun refresh_cb() {
     } else if (UPDATES) {
         global.shown = shown + (reported - shown) * 0.08;
     } else {
-        // a slow time-based floor keeps things moving if progress stalls;
-        // it tops out at 0.6 so only real progress can reach criticality
-        floor = Math.Min(tick / 700, 0.6);
+        // the startup clock takes the core critical (shown ~0.52) about
+        // 1.5 s after the splash appears, so even a fast boot sees it;
+        // it holds still while a password prompt waits, tops out at 0.6,
+        // and real progress, when it's ahead, withdraws the rest of the rods
+        if (!prompting) global.clock = clock + 1;
+        floor = Math.Min(clock / 120, 0.6);
         target = Math.Max(reported, floor);
-        global.shown = shown + (target - shown) * 0.05;
+        global.shown = shown + (target - shown) * 0.10;
     }
 
     // --- k_eff ------------------------------------------------------------
@@ -317,7 +321,7 @@ fun refresh_cb() {
     } else if (UPDATES) {
         k = 0.88;
     } else {
-        p = Math.Min(shown / 0.8, 1);
+        p = Math.Min(shown / 0.55, 1);                // k_eff hits 1.000 at shown ~0.52
         k = 1 - 0.12 * (1 - p) * (1 - p);
     }
     v = Math.Int(k * 1000 + 0.5);
